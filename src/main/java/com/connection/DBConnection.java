@@ -2,23 +2,26 @@ package com.connection;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.SQLException;
 
-public class DBConnection {
+public final class DBConnection {
+    private DBConnection() {}
 
-    public static String DBName = "SMEVCS";
-    public static String DBUSER = "root";
-    public static String DBPASSWORD = "";
+    private static String required(String key) throws SQLException {
+        String value = System.getenv(key);
+        if (value == null || value.isBlank()) {
+            throw new SQLException("Missing required environment variable " + key);
+        }
+        return value;
+    }
 
-    public static Connection getConnection() {
-        Connection connection = null;
+    public static Connection getConnection() throws SQLException {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            connection = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/" + DBName, DBUSER, DBPASSWORD
-            );
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("MySQL JDBC driver unavailable", e);
         }
-        return connection;
+        return DriverManager.getConnection(required("SMEVCS_DB_URL"),
+                required("SMEVCS_DB_USER"), required("SMEVCS_DB_PASSWORD"));
     }
 }

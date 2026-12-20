@@ -14,8 +14,7 @@ public class AdminDao {
 
     public boolean checkAdmin(String email, String password) {
         boolean status = false;
-        try {
-            Connection con = DBConnection.getConnection();
+        try (Connection con = DBConnection.getConnection()) {
             PreparedStatement ps = con.prepareStatement(
                 "SELECT * FROM admin WHERE email=? AND password=?");
             ps.setString(1, email);
@@ -32,8 +31,7 @@ public class AdminDao {
 
     public int addSlot(Slot slot) {
         int status = 0;
-        try {
-            Connection con = DBConnection.getConnection();
+        try (Connection con = DBConnection.getConnection()) {
             PreparedStatement ps = con.prepareStatement(
                 "INSERT INTO slots (slotname, slotaddress, slotarea, city, state, country) VALUES (?,?,?,?,?,?)");
             ps.setString(1, slot.getSlotname());
@@ -51,8 +49,7 @@ public class AdminDao {
 
     public int deleteSlot(int id) {
         int status = 0;
-        try {
-            Connection con = DBConnection.getConnection();
+        try (Connection con = DBConnection.getConnection()) {
             PreparedStatement ps = con.prepareStatement(
                 "DELETE FROM slots WHERE id=?");
             ps.setInt(1, id);
@@ -65,8 +62,7 @@ public class AdminDao {
 
     public List<Slot> getAllSlots() {
         List<Slot> slots = new ArrayList<>();
-        try {
-            Connection con = DBConnection.getConnection();
+        try (Connection con = DBConnection.getConnection()) {
             PreparedStatement ps = con.prepareStatement("SELECT * FROM slots");
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
@@ -88,8 +84,7 @@ public class AdminDao {
 
     public List<Pay> getAllPayments() {
         List<Pay> payments = new ArrayList<>();
-        try {
-            Connection con = DBConnection.getConnection();
+        try (Connection con = DBConnection.getConnection()) {
             PreparedStatement ps = con.prepareStatement("SELECT * FROM payments");
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {

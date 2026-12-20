@@ -4,9 +4,9 @@
 The March project recovery includes a MySQL schema without seeded admin credentials and a login welcome route. The driver and operator dashboards, station finder, simulator and research brief share the Maven web application. The static preview omits authentication and management actions.
 
 ## 1. Reproducible local development
-- Replace existing hard-coded database settings with environment configuration and document setup without secrets.
-- Build the WAR with Maven and test it in Tomcat 9 against an isolated MySQL instance. Verify registration, login, dashboard permissions, slot management and logout. Previous checks used embedded Tomcat and H2 with a temporary database adapter.
-- Add automated packaging and scheduler tests to CI. Keep this prototype private until account handling and credentials have been reviewed.
+- [Local setup and verification](LOCAL.md) cover environment configuration and fresh Maven packaging.
+- Run the isolated Tomcat 9 and MySQL integration check for registration, login, dashboard permissions, slot management and logout.
+- Pull request checks cover the scheduler, WAR, integration flows and mobile app. Keep this prototype private pending account and credential review.
 
 ## 2. Real reservations
 - Separate bookings from recorded payments. Store station, port, start, end and cancellation state.

@@ -19,6 +19,10 @@ public class ManageSlotsController extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
+        if (request.getSession(false) == null || request.getSession(false).getAttribute("admin") == null) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
         response.setContentType("text/html");
         PrintWriter out = response.getWriter();
 
@@ -61,10 +65,5 @@ public class ManageSlotsController extends HttpServlet {
                 out.println("</script>");
             }
         }
-    }
-
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        doPost(request, response);
     }
 }
