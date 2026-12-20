@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "VoltPilot",
+    "slug": "voltpilot-driver",
+    "version": "1.0.0",
+    "userInterfaceStyle": "light",
+    "ios": { "bundleIdentifier": "com.smevcs.voltpilot" },
+    "android": { "package": "com.smevcs.voltpilot" }
+  }
+}

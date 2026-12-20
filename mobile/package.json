@@ -1,0 +1,24 @@
+{
+  "name": "mobile",
+  "version": "1.0.0",
+  "main": "node_modules/expo/AppEntry.js",
+  "scripts": {
+    "test": "tsx --test driver.test.ts",
+    "typecheck": "tsc --noEmit",
+    "start": "expo start",
+    "bundle": "expo export --platform ios --platform android --max-workers 2"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "^2.2.0",
+    "expo": "^54.0.38",
+    "react": "^19.1.0",
+    "react-native": "^0.81.5",
+    "react-native-safe-area-context": "^5.6.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.10",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.2"
+  },
+  "private": true
+}
