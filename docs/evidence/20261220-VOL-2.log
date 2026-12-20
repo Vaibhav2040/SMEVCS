@@ -1,0 +1,59 @@
+Sun Dec 20 23:41:31 UTC 2026
+3592da6de4cb896e0dd30ed91260e0879dea5aa5
+eab2b7f1fbd564cafae882edb6da661573182d08
+v24.22.3
+
+> mobile@1.0.0 test
+> tsx --test driver.test.ts
+
+✔ charge time includes 10% losses and rounds up (1.569857ms)
+✔ rejects absent, inverted and impossible inputs (0.160861ms)
+✔ AFDC normalization and combined search (0.350974ms)
+✔ saved snapshots toggle by stable ID after serialization (0.205196ms)
+✔ directions use native handlers and exclude samples (0.155292ms)
+✔ timeout clears previous results, labels samples and recovers on retry (20.810804ms)
+✔ 429 clears previous results, labels samples and recovers on retry (0.621519ms)
+✔ malformed clears previous results, labels samples and recovers on retry (0.322051ms)
+✔ wrong state clears previous results, labels samples and recovers on retry (0.397945ms)
+✔ invalid rows clears previous results, labels samples and recovers on retry (0.299017ms)
+✔ network clears previous results, labels samples and recovers on retry (0.244075ms)
+✔ late response cannot replace a newer state (0.314871ms)
+✔ valid empty response stays empty (0.190555ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 305.769987
+
+> mobile@1.0.0 typecheck
+> tsc --noEmit
+
+
+> mobile@1.0.0 bundle
+> expo export --platform ios --platform android --max-workers 2
+
+Starting Metro Bundler
+| (node:4955) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:4956) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+iOS node_modules/expo/AppEntry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (586/586)
+Android node_modules/expo/AppEntry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (584/584)
+iOS Bundled 4046ms node_modules/expo/AppEntry.js (586 modules)
+Android Bundled 5566ms node_modules/expo/AppEntry.js (584 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/AppEntry-888d1331721072d246ef7bd1372c2c8a.hbc (1.75 MB)
+
+› android bundles (1):
+_expo/static/js/android/AppEntry-af762368a944827e4fae8b62712ae201.hbc (1.76 MB)
+
+› Files (1):
+metadata.json (250 B)
+
+Exported: dist
+93dee7a26dfc2be25088723d0171a24d64e3a6cc22575aa02ab61464675bbcc9  dist/_expo/static/js/android/AppEntry-af762368a944827e4fae8b62712ae201.hbc
+95bf6030fc69aeb96412990e661d1a0987bfb67c08a4f262b907117fe5595b80  dist/_expo/static/js/ios/AppEntry-888d1331721072d246ef7bd1372c2c8a.hbc

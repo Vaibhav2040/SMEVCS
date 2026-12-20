@@ -67,3 +67,11 @@ first failure. Preserve failures and identify any later checks as unrun.
 Review the temporary log for secrets and personal data before copying it to
 a unique dated filename under docs/evidence. Keep older runs intact. Link
 the new result from the [daily journal](DAILY.md).
+
+## VOL-2 follow-up
+
+[Directory loader](../mobile/directory.ts) and [regression tests](../mobile/driver.test.ts)
+cover timeout, HTTP 429, malformed payloads, mismatched state, unusable rows,
+network failure, late responses and valid empty results. See the
+[13-test run and export hashes](evidence/20261220-VOL-2.log).
+Device checks M1–M6 remain pending.

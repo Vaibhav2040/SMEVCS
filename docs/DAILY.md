@@ -19,3 +19,18 @@ TypeScript and both exports. No physical device evidence yet.
 **Next** — Test mobile AFDC failure handling with synthetic responses.
 Verify that an unavailable service cannot leave a previous state's results
 labeled as current. Collect M1–M6 when devices are available.
+
+## 2026-12-20 · VOL-2 station search
+
+Starting at 3592da6, Find retained old results while a new request loaded.
+The earlier failure handler already showed samples. We now clear results on
+edits and requests, pair the source label with its rows, and ignore late
+responses. After a 20-second timeout or unusable response, Retry AFDC
+reloads the requested state. A valid empty list stays empty.
+
+From mobile/ run npm test, npm run typecheck and npm run bundle.
+[Captured output](evidence/20261220-VOL-2.log) begins with UTC time,
+parent SHA, tested Git tree and Node version. All three commands exited 0.
+13 tests passed including eight new cases. Both Hermes bundles exported.
+Synthetic fixtures only. Live service and device behavior remain open.
+Next check M3 on each platform and verify a successful retry.
