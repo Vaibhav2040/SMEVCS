@@ -89,6 +89,11 @@
         <p>Manage your EV charging slots easily</p>
     </div>
     <div class="cards">
+        <a href="voltpilot/index.html#stations" class="card">
+            <div class="icon">⚡</div>
+            <h3>VoltPilot</h3>
+            <p>Find US charging stations and simulate overnight schedules</p>
+        </a>
         <a href="Search.jsp" class="card">
             <div class="icon">🔍</div>
             <h3>Search Slots</h3>
