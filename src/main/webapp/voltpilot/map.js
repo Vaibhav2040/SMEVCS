@@ -81,4 +81,10 @@ function append(){
  }
  page+=12;$('more').hidden=page>=matches.length
 }
-if(location.hash==='#stations')show('stations')
+function route(){
+ const page=location.hash.slice(1)
+ show(Object.hasOwn(panels,page)?page:'sim')
+}
+window.addEventListener('hashchange',route)
+for(const id in panels)$(id).onclick=()=>{if(location.hash==='#'+id)show(id);else location.hash=id}
+route()

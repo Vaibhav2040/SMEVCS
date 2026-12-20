@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VoltPilot preview</title><link rel="stylesheet" href="product.css"></head>
+<body><header class="vphead"><a class="vplogo" href="#driver">VoltPilot</a><nav class="vpnav"><a href="#driver">Driver</a><a href="#operator">Operator</a><a href="index.html#sim">Simulator</a><a href="index.html#stations">Station map</a><a href="index.html#market">Market research</a></nav></header>
+<main class="vpbody" id="workspace"></main><script src="dash.js"></script><script>
+function redraw(){
+ const op=location.hash==='#operator';
+ dashboard(document.getElementById('workspace'),op,true);
+ document.querySelectorAll('.vpnav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')===(op?'#operator':'#driver')))
+}
+window.addEventListener('hashchange',redraw);redraw()
+</script></body></html>
