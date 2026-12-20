@@ -57,3 +57,93 @@ test("directions use native handlers and exclude samples", () => {
     "https://maps.apple.com/?dirflg=d&daddr=40,-83",
   );
 });
+
+import { createDirectory, offline } from "./directory";
+
+const fixture = (state: string) => ({
+  ok: true,
+  json: async () => ({
+    fuel_stations: [
+      { id: 91, station_name: "Example", state, latitude: 40, longitude: -83 },
+    ],
+  }),
+});
+
+for (const failure of [
+  "timeout",
+  "429",
+  "malformed",
+  "wrong state",
+  "invalid rows",
+  "network",
+]) {
+  test(
+    failure + " clears previous results, labels samples and recovers on retry",
+    async () => {
+      let calls = 0;
+      const directory = createDirectory(async (url, { signal }) => {
+        calls++;
+        if (calls === 1) return fixture("OH");
+        if (calls === 3) return fixture("PA");
+        if (failure === "timeout")
+          return new Promise((_, reject) =>
+            signal.addEventListener("abort", () => reject(Error("timeout"))),
+          );
+        if (failure === "429")
+          return { ok: false, status: 429, json: async () => ({}) };
+        if (failure === "wrong state") return fixture("OH");
+        if (failure === "network") throw Error("offline");
+        return {
+          ok: true,
+          json: async () =>
+            failure === "malformed" ? {} : { fuel_stations: [{}] },
+        };
+      }, 20);
+      const history: (typeof offline)[] = [];
+      const show = (value: typeof offline) => history.push(value);
+      await directory.load("OH", show);
+      await directory.load("PA", show);
+      await directory.load("PA", show);
+      assert.deepEqual(
+        history.map((x) => x.phase),
+        ["loading", "ready", "loading", "failed", "loading", "ready"],
+      );
+      assert.deepEqual(history[2].stations, []);
+      assert.match(history[3].source, /PA.*Offline samples/);
+      assert.deepEqual(history[3].stations, samples);
+      assert.equal(history[5].stations[0].address, "PA");
+    },
+  );
+}
+
+test("late response cannot replace a newer state", async () => {
+  let finish!: (value: ReturnType<typeof fixture>) => void;
+  const directory = createDirectory(async (url) =>
+    url.endsWith("OH")
+      ? new Promise((resolve) => {
+          finish = resolve;
+        })
+      : fixture("PA"),
+  );
+  const history: string[] = [];
+  const show = (value: typeof offline) => history.push(value.source);
+  const old = directory.load("OH", show);
+  await directory.load("PA", show);
+  finish(fixture("OH"));
+  await old;
+  assert.deepEqual(history, [
+    "Loading AFDC · OH",
+    "Loading AFDC · PA",
+    "AFDC · PA · public stations",
+  ]);
+});
+
+test("valid empty response stays empty", async () => {
+  const directory = createDirectory(async () => ({
+    ok: true,
+    json: async () => ({ fuel_stations: [] }),
+  }));
+  const phases: string[] = [];
+  await directory.load("OH", (value) => phases.push(value.phase));
+  assert.deepEqual(phases, ["loading", "ready"]);
+});

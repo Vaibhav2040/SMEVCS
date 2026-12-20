@@ -12,15 +12,9 @@ import {
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  directions,
-  estimate,
-  matches,
-  parseStations,
-  samples,
-  Station,
-  toggle,
-} from "./driver";
+import { directions, estimate, matches, Station, toggle } from "./driver";
+
+import { createDirectory, offline } from "./directory";
 
 const key = "voltpilot.saved.v1";
 const ink = "#103f39";
@@ -130,11 +124,10 @@ async function navigate(s: Station) {
 function Driver() {
   const [tab, page] = useState("Find");
   const [state, region] = useState("OH");
-  const [stations, list] = useState(samples);
-  const [source, status] = useState(
-    "Offline samples · fictional Ohio locations",
-  );
-  const [busy, loading] = useState(false);
+  const [directory] = useState(() => createDirectory());
+  const [{ stations, source, phase }, show] = useState(offline);
+  const busy = phase === "loading";
+  useEffect(() => directory.cancel, [directory]);
   const [saved, save] = useState<Station[]>([]);
   const [locked, lock] = useState(true);
   const [query, search] = useState("");
@@ -168,27 +161,7 @@ function Driver() {
     const code = state.trim().toUpperCase();
     if (!/^[A-Z]{2}$/.test(code))
       return Alert.alert("Enter a two-letter US state code");
-    loading(true);
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
-    try {
-      const res = await fetch(
-        "https://developer.nlr.gov/api/alt-fuel-stations/v1.json?api_key=DEMO_KEY&fuel_type=ELEC&country=US&access=public&status=E&limit=all&state=" +
-          code,
-        { signal: controller.signal },
-      );
-      if (!res.ok) throw Error();
-      list(parseStations(await res.json()));
-      status("AFDC · " + code + " · public stations");
-    } catch {
-      list(samples);
-      status(
-        "AFDC unavailable · offline samples only (fictional Ohio locations)",
-      );
-    } finally {
-      clearTimeout(timeout);
-      loading(false);
-    }
+    await directory.load(code, show);
   }
   const rows = (tab === "Saved" ? saved : stations).filter((s) =>
     matches(s, query, plug, fast),
@@ -229,10 +202,24 @@ function Driver() {
                 autoCapitalize="characters"
                 editable={!busy}
                 value={state}
-                onChangeText={region}
+                onChangeText={(value) => {
+                  region(value);
+                  directory.cancel();
+                  show({
+                    stations: [],
+                    source: "Load AFDC to search this state",
+                    phase: "idle",
+                  });
+                }}
               />
               <Button
-                label={busy ? "Loading…" : "Load AFDC"}
+                label={
+                  busy
+                    ? "Loading…"
+                    : phase === "failed"
+                      ? "Retry AFDC"
+                      : "Load AFDC"
+                }
                 run={load}
                 on
                 disabled={busy}
@@ -241,8 +228,8 @@ function Driver() {
                 label="Samples"
                 disabled={busy}
                 run={() => {
-                  list(samples);
-                  status("Offline samples · fictional Ohio locations");
+                  directory.cancel();
+                  show(offline);
                 }}
               />
             </View>
@@ -277,7 +264,9 @@ function Driver() {
             keyExtractor={(s) => s.id}
             ListEmptyComponent={
               <Text style={css.note}>
-                No stations here. Try Find or clear filters.
+                {tab === "Find" && busy
+                  ? "Searching…"
+                  : "No stations here. Try Find or clear filters."}
               </Text>
             }
             renderItem={({ item: s }) => (
