@@ -1,5 +1,7 @@
 # VoltPilot development roadmap
 
+See the [driver product requirements](docs/PRD.md) and [charging network research](docs/PARTNER_RESEARCH.md) for the proposed pilot and its evidence requirements.
+
 ## Current baseline
 The March project recovery includes a MySQL schema without seeded admin credentials and a login welcome route. The driver and operator dashboards, station finder, simulator and research brief share the Maven web application. The static preview omits authentication and management actions.
 

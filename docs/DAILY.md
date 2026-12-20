@@ -34,3 +34,10 @@ parent SHA, tested Git tree and Node version. All three commands exited 0.
 13 tests passed including eight new cases. Both Hermes bundles exported.
 Synthetic fixtures only. Live service and device behavior remain open.
 Next check M3 on each platform and verify a successful retry.
+
+## 2026-12-20 · Product and partner research
+
+At 01d4936, drafted the [PRD](PRD.md) and [Tesla research brief](PARTNER_RESEARCH.md).
+Kept charging eligibility distinct from plug fit after reviewing official guidance.
+Verified internal links and the worked estimate. No partner contact or device trial.
+Next review regional connector ambiguity alongside the vehicle profile.
