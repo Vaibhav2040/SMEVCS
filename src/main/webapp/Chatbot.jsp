@@ -235,11 +235,14 @@
         function addMessage(text, sender) {
             const messages = document.getElementById('chatMessages');
             const div = document.createElement('div');
-            div.className = `message ${sender}`;
-            div.innerHTML = `
-                <div class="message-icon">${sender === 'bot' ? '🤖' : '👤'}</div>
-                <div class="message-bubble">${text}</div>
-            `;
+            div.className = 'message ' + sender;
+            const icon = document.createElement('div');
+            icon.className = 'message-icon';
+            icon.textContent = sender === 'bot' ? '🤖' : '👤';
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = text;
+            div.append(icon, bubble);
             messages.appendChild(div);
             messages.scrollTop = messages.scrollHeight;
         }
