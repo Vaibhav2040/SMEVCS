@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   Alert,
   FlatList,
+  ScrollView,
   Linking,
   Platform,
   Pressable,
@@ -15,6 +16,14 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { directions, estimate, matches, Station, toggle } from "./driver";
 
 import { createDirectory, offline } from "./directory";
+
+import {
+  Vehicle,
+  inlets,
+  parseVehicle,
+  vehicleStore,
+  plugNote,
+} from "./vehicle";
 
 const key = "voltpilot.saved.v1";
 const ink = "#103f39";
@@ -48,8 +57,140 @@ function Button({
   );
 }
 
-function Calculator() {
-  const [values, set] = useState(["75", "20", "80", "7.2"]);
+const vehicles = vehicleStore(AsyncStorage);
+
+function VehicleEditor({
+  vehicle,
+  changed,
+  busy,
+  lock,
+}: {
+  vehicle: Vehicle | null;
+  changed: (v: Vehicle | null) => void;
+  busy: boolean;
+  lock: (b: boolean) => void;
+}) {
+  const [fields, edit] = useState([
+    String(vehicle?.capacity ?? ""),
+    String(vehicle?.ac ?? ""),
+    String(vehicle?.dc ?? ""),
+  ]);
+  const [inlet, choose] = useState<Vehicle["inlet"]>(
+    vehicle?.inlet ?? "Unknown",
+  );
+  const draft = parseVehicle(fields[0], fields[1], fields[2], inlet);
+  async function persist(next: Vehicle | null) {
+    lock(true);
+    try {
+      await vehicles.write(next);
+      changed(next);
+      if (!next) {
+        edit(["", "", ""]);
+        choose("Unknown");
+      }
+      Alert.alert(next ? "Vehicle saved on this device" : "Vehicle removed");
+    } catch {
+      Alert.alert(
+        "Could not update vehicle",
+        "Your previous profile is unchanged. Please retry.",
+      );
+    } finally {
+      lock(false);
+    }
+  }
+  return (
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ paddingBottom: 40 }}
+    >
+      <View style={css.hero}>
+        <Text style={css.tag}>MY VEHICLE</Text>
+        <Text style={[css.title, { color: "white" }]}>
+          {vehicle
+            ? vehicle.capacity + " kWh · " + vehicle.inlet
+            : "Set up your EV"}
+        </Text>
+        <Text style={{ color: "white" }}>
+          Stored on this device only. Use your vehicle manual for limits.
+        </Text>
+      </View>
+      {[
+        "Usable battery (kWh)",
+        "Maximum AC input (kW)",
+        "Maximum DC input (kW, optional)",
+      ].map((label, i) => (
+        <View key={label}>
+          <Text style={css.note}>{label}</Text>
+          <TextInput
+            style={css.field}
+            accessibilityLabel={label}
+            keyboardType="decimal-pad"
+            editable={!busy}
+            value={fields[i]}
+            onChangeText={(v) =>
+              edit((old) => old.map((x, j) => (i === j ? v : x)))
+            }
+          />
+        </View>
+      ))}
+      <Text style={css.note}>Primary inlet · choose Unknown if unsure</Text>
+      <View style={css.row}>
+        {inlets.map((x) => (
+          <Button
+            key={x}
+            label={x}
+            disabled={busy}
+            on={inlet === x}
+            run={() => choose(x)}
+          />
+        ))}
+      </View>
+      <Text style={css.note}>
+        {draft
+          ? "Charge time will start with this battery size. Check power manually."
+          : "Enter positive battery and AC values. Leave DC blank if unknown or unsupported."}
+      </Text>
+      <View style={css.row}>
+        <Button
+          label="Save vehicle"
+          on
+          disabled={busy || !draft}
+          run={() => {
+            if (draft) void persist(draft);
+          }}
+        />
+        {vehicle && (
+          <Button
+            label="Remove"
+            disabled={busy}
+            run={() =>
+              Alert.alert(
+                "Remove vehicle?",
+                "Saved stations will stay on this device.",
+                [
+                  { text: "Cancel", style: "cancel" },
+                  {
+                    text: "Remove",
+                    style: "destructive",
+                    onPress: () => void persist(null),
+                  },
+                ],
+              )
+            }
+          />
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+function Calculator({ vehicle }: { vehicle: Vehicle | null }) {
+  const [values, set] = useState([
+    String(vehicle?.capacity ?? 75),
+    "20",
+    "80",
+    "7.2",
+  ]);
   const result = estimate(values);
   return (
     <FlatList
@@ -63,6 +204,13 @@ function Calculator() {
       ListHeaderComponent={
         <View style={css.hero}>
           <Text style={css.tag}>ESTIMATED CHARGE TIME</Text>
+          {vehicle && (
+            <Text style={{ color: "white" }}>
+              Vehicle limits · AC {vehicle.ac} kW
+              {vehicle.dc !== null ? " · DC " + vehicle.dc + " kW" : ""}. Set
+              effective power manually.
+            </Text>
+          )}
           <Text style={[css.title, { color: "white" }]}>
             {result
               ? Math.floor(result.minutes / 60) +
@@ -122,6 +270,20 @@ async function navigate(s: Station) {
 }
 
 function Driver() {
+  const [vehicle, changeVehicle] = useState<Vehicle | null>(null);
+  const [writing, lockVehicle] = useState(false);
+  const [ready, setReady] = useState<"loading" | "error" | "ready">("loading");
+  function restore() {
+    setReady("loading");
+    vehicles
+      .read()
+      .then((v) => {
+        changeVehicle(v);
+        setReady("ready");
+      })
+      .catch(() => setReady("error"));
+  }
+  useEffect(restore, []);
   const [tab, page] = useState("Find");
   const [state, region] = useState("OH");
   const [directory] = useState(() => createDirectory());
@@ -174,10 +336,11 @@ function Driver() {
         VoltPilot<Text style={{ color: "#cf551e" }}> /</Text>
       </Text>
       <View style={css.row}>
-        {["Find", "Saved", "Charge time"].map((t) => (
+        {["Find", "Saved", "Charge time", "EV"].map((t) => (
           <Button
             key={t}
             label={t}
+            disabled={writing || (ready === "loading" && t === "Charge time")}
             on={tab === t}
             run={() => {
               page(t);
@@ -188,8 +351,51 @@ function Driver() {
           />
         ))}
       </View>
-      {tab === "Charge time" ? (
-        <Calculator />
+      {tab === "EV" ? (
+        ready === "ready" ? (
+          <VehicleEditor
+            vehicle={vehicle}
+            changed={changeVehicle}
+            busy={writing}
+            lock={lockVehicle}
+          />
+        ) : ready === "loading" ? (
+          <Text>Loading vehicle…</Text>
+        ) : (
+          <View>
+            <Text style={css.note}>
+              Unable to read saved vehicle. You can still search and calculate
+              manually.
+            </Text>
+            <Button label="Retry" run={restore} />
+            <Button
+              label="Reset vehicle"
+              run={() =>
+                Alert.alert(
+                  "Clear saved vehicle?",
+                  "This removes only the local profile.",
+                  [
+                    { text: "Cancel" },
+                    {
+                      text: "Reset",
+                      style: "destructive",
+                      onPress: async () => {
+                        try {
+                          await vehicles.write(null);
+                          restore();
+                        } catch {
+                          Alert.alert("Unable to reset vehicle");
+                        }
+                      },
+                    },
+                  ],
+                )
+              }
+            />
+          </View>
+        )
+      ) : tab === "Charge time" ? (
+        <Calculator vehicle={vehicle} />
       ) : (
         <>
           {tab === "Find" && (
@@ -280,6 +486,9 @@ function Driver() {
                   {s.address}
                   {"\n"}
                   {s.plugs.join(" · ") || "Connectors unknown"}
+                  {vehicle && !s.sample
+                    ? "\n" + plugNote(vehicle.inlet, s.plugs)
+                    : ""}
                 </Text>
                 <View style={css.row}>
                   {!s.sample && (

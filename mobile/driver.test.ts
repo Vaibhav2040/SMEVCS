@@ -147,3 +147,121 @@ test("valid empty response stays empty", async () => {
   await directory.load("OH", (value) => phases.push(value.phase));
   assert.deepEqual(phases, ["loading", "ready"]);
 });
+
+import { parseVehicle, plugNote, vehicleStore, inlets } from "./vehicle";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+
+test("vehicle values accept local decimals and optional DC", () => {
+  assert.deepEqual(parseVehicle("72,5", "7.2", "", "Type 2"), {
+    capacity: 72.5,
+    ac: 7.2,
+    dc: null,
+    inlet: "Type 2",
+  });
+  for (const inlet of inlets)
+    assert.equal(parseVehicle("75", "11", "150", inlet)?.inlet, inlet);
+});
+test("vehicle validation rejects invalid fields and unspecified CCS variant", () => {
+  for (const bad of [
+    "0",
+    "-3",
+    "NaN",
+    "1e9",
+    "Infinity",
+    "3.2.1",
+    "9".repeat(400),
+  ]) {
+    assert.equal(parseVehicle(bad, "7", "", "Unknown"), null);
+    assert.equal(parseVehicle("75", bad, "", "Unknown"), null);
+    assert.equal(parseVehicle("75", "7", bad, "Unknown"), null);
+  }
+  assert.equal(parseVehicle("75", "7", "", "CCS"), null);
+});
+test("regional connectors never infer fit from ambiguous saved data", () => {
+  const old = ["CCS"];
+  for (const inlet of ["CCS1", "CCS2"] as const) {
+    assert.match(plugNote(inlet, old), /uncertain/);
+    assert.match(plugNote(inlet, ["J1772COMBO"]), /uncertain/);
+    assert.match(plugNote(inlet, [inlet]), /verify access/);
+  }
+  assert.deepEqual(old, ["CCS"]);
+  assert.match(plugNote("CCS1", ["CCS2"]), /not listed/);
+  assert.match(plugNote("CCS2", ["Type 2"]), /Possible AC/);
+  assert.match(plugNote("Type 1", ["J1772"]), /Inlet listed/);
+  assert.match(plugNote("Type 2", ["J1772"]), /not listed/);
+  assert.match(plugNote("Unknown", ["NACS"]), /unknown/);
+});
+test("invalid persisted data and failed updates surface without hidden resets", async () => {
+  for (const raw of [
+    "{",
+    "null",
+    '{"capacity":75,"ac":7,"dc":null,"inlet":"CCS"}',
+  ]) {
+    const store = vehicleStore({
+      getItem: async () => raw,
+      setItem: async () => {
+        throw Error("full");
+      },
+      removeItem: async () => {
+        throw Error("blocked");
+      },
+    });
+    await assert.rejects(store.read());
+    await assert.rejects(
+      store.write(parseVehicle("75", "7", "", "Unknown")),
+      /full/,
+    );
+    await assert.rejects(store.write(null), /blocked/);
+  }
+});
+test("profile edits and removal survive process restart with file-backed storage", () => {
+  const dir = mkdtempSync(join(tmpdir(), "vp-test-"));
+  const restart = (action: string) =>
+    JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          "--import",
+          "tsx",
+          "-e",
+          `
+    const fs=require("node:fs/promises");
+    const {vehicleStore,parseVehicle}=require("./vehicle.ts");
+    const path=k=>process.env.VP_TEST_DIR+"/"+k;
+    const store=vehicleStore({
+      getItem:async k=>fs.readFile(path(k),"utf8").catch(e=>{if(e.code==="ENOENT")return null;throw e}),
+      setItem:async(k,v)=>fs.writeFile(path(k),v),
+      removeItem:async k=>fs.unlink(path(k))
+    });
+    (async()=>{ ${action}; console.log(JSON.stringify(await store.read())) })();
+  `,
+        ],
+        { encoding: "utf8", env: { ...process.env, VP_TEST_DIR: dir } },
+      ),
+    );
+  try {
+    restart(
+      'await fs.writeFile(path("voltpilot.saved.v1"),"bookmarks"); await store.write(parseVehicle("75","7","","Type 1"))',
+    );
+    assert.equal(restart("").capacity, 75);
+    restart('await store.write(parseVehicle("82","11","150","CCS2"))');
+    assert.deepEqual(restart(""), {
+      capacity: 82,
+      ac: 11,
+      dc: 150,
+      inlet: "CCS2",
+    });
+    restart("await store.write(null)");
+    assert.equal(
+      restart(
+        'if(await fs.readFile(path("voltpilot.saved.v1"),"utf8")!=="bookmarks") throw Error("bookmarks changed")',
+      ),
+      null,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
