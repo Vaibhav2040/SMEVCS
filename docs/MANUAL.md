@@ -54,3 +54,13 @@ time, directory accuracy and port occupancy were not verified. Search for
 Cleveland, combine CCS and DC fast, and check the filtered records and count.
 Save, directions, profile persistence and the automatic launch fallback in
 296479b still need separate verification.
+
+### VOL-13 · Cleveland search on iOS · 2026-12-20 Eastern
+
+The follow-up screenshot in chat shows AFDC Ohio with Cleveland entered
+and CCS selected. The app reports 5 matches and “No live availability”.
+Both visible cards (Church Square and Transformer Station Contemporary Art
+Space) list Cleveland, CHAdeMO and CCS and carry a DC fast badge.
+
+**M2 partial.** The DC fast filter is off. Keep Cleveland and CCS selected,
+enable DC fast and inspect each remaining result. The count may stay at 5.
