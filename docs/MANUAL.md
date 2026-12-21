@@ -98,3 +98,16 @@ the updated label on iOS after syncing the branch.
 | M13 | Time out IN and deliver its delayed result after returning to OH | No stale cards while loading or after the timeout. Only the new OH response remains. |
 
 [Fixture steps, initial alert, retest and screenshots](VOL-43/README.md). Both rows passed on VoltPilot-Test with mocked responses. Live AFDC checks are separate.
+
+### VOL-62 · Optional driver details and one car
+
+Use synthetic details. Preserve existing user records. Only remove records created for the test.
+
+| ID | Action | Expected result |
+|---|---|---|
+| M14 | Install over an existing v1 car and bookmark. Skip Driver, filter Find, open Charge time and Saved. | Usable capacity, AC/DC and inlet survive. Profile filtering, estimate defaults and bookmark still work without contact details. |
+| M15 | Add make, model, year and trim, then save and relaunch. Try a malformed year. | Details and limits persist independently. Invalid year blocks saving. |
+| M16 | Save just a name. Relaunch, edit email, phone and city, save and relaunch. | Missing details are allowed. Edits persist without a location prompt. |
+| M17 | Cancel, then confirm clearing Driver. Restore a test name and remove only the car. Relaunch after each. | Cancellation preserves the entry. Each deletion leaves the other section and bookmark intact. |
+
+[Release results and synthetic screenshots](VOL-62/README.md) · M14–M17 passed on VoltPilot-Test, iOS 26.5. Android pending.

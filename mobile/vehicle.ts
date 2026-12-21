@@ -8,7 +8,38 @@ export const inlets = [
   "Unknown",
 ] as const;
 type Inlet = (typeof inlets)[number];
+export const carLabels = {
+  make: "Make",
+  model: "Model",
+  year: "Model year",
+  trim: "Trim or battery variant",
+};
+export type Car = Record<keyof typeof carLabels, string>;
+export const emptyCar: Car = { make: "", model: "", year: "", trim: "" };
+
+export function validYear(year: string) {
+  return (
+    !year.trim() ||
+    (/^\d{4}$/.test(year.trim()) &&
+      Number(year) >= 1886 &&
+      Number(year) <= new Date().getFullYear() + 2)
+  );
+}
+
+function validCar(value: unknown): value is Car {
+  if (!value || typeof value !== "object") return false;
+  const car = value as Partial<Car>;
+  return (
+    typeof car.make === "string" &&
+    typeof car.model === "string" &&
+    typeof car.trim === "string" &&
+    typeof car.year === "string" &&
+    validYear(car.year)
+  );
+}
+
 export type Vehicle = {
+  car?: Car;
   capacity: number;
   ac: number;
   dc: number | null;
@@ -23,6 +54,7 @@ function valid(v: unknown): v is Vehicle {
   return (
     !!v &&
     typeof v === "object" &&
+    (!("car" in v) || validCar(v.car)) &&
     "capacity" in v &&
     positive(v.capacity) &&
     "ac" in v &&
@@ -45,8 +77,16 @@ export function parseVehicle(
   ac: string,
   dc: string,
   inlet: string,
+  car: Car = emptyCar,
 ): Vehicle | null {
+  const details = {
+    make: car.make.trim(),
+    model: car.model.trim(),
+    year: car.year.trim(),
+    trim: car.trim.trim(),
+  };
   const v = {
+    ...(Object.values(details).some(Boolean) ? { car: details } : {}),
     capacity: decimal(capacity),
     ac: decimal(ac),
     dc: dc.trim() ? decimal(dc) : null,
@@ -55,7 +95,7 @@ export function parseVehicle(
   return valid(v) ? v : null;
 }
 
-type Storage = {
+export type Storage = {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
   removeItem(key: string): Promise<void>;

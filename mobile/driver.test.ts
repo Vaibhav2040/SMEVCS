@@ -295,3 +295,118 @@ test("unknown power requires positive manual input without borrowing the AC limi
   for (const input of ["", "-1", "0", "Infinity"])
     assert.equal(chargingPower(input, "DC", v), null);
 });
+
+import { contactStore, contactError, emptyContact } from "./profile";
+import { emptyCar } from "./vehicle";
+
+function profileStorage() {
+  const data = new Map([["voltpilot.saved.v1", "bookmark"]]);
+  return {
+    data,
+    getItem: async (key: string) => data.get(key) ?? null,
+    setItem: async (key: string, value: string) => {
+      data.set(key, value);
+    },
+    removeItem: async (key: string) => {
+      data.delete(key);
+    },
+  };
+}
+
+test("legacy vehicle survives upgrade without rewriting or inventing details", async () => {
+  const storage = profileStorage();
+  const old = { capacity: 82, ac: 11, dc: 150, inlet: "CCS1" };
+  storage.data.set("voltpilot.vehicle.v1", JSON.stringify(old));
+  assert.equal(await contactStore(storage).read(), null);
+  assert.deepEqual(await vehicleStore(storage).read(), old);
+  assert.equal(storage.data.get("voltpilot.vehicle.v1"), JSON.stringify(old));
+  const car = {
+    make: " Example ",
+    model: "Sun",
+    year: "2024",
+    trim: "Long range",
+  };
+  const updated = parseVehicle("82", "11", "150", "CCS1", car);
+  assert.ok(updated);
+  await vehicleStore(storage).write(updated);
+  assert.deepEqual(await vehicleStore(storage).read(), {
+    ...old,
+    car: { ...car, make: "Example" },
+  });
+  assert.equal(profileMatch(updated.inlet, ["J1772"], false), true);
+  assert.equal(chargingPower("22", "AC", updated)?.kw, 11);
+});
+
+test("optional details never supply limits and invalid years cannot be saved", () => {
+  const car = { ...emptyCar, model: "Sun" };
+  assert.equal(parseVehicle("", "", "", "Unknown", car), null);
+  assert.equal(parseVehicle("80", "7", "", "Unknown", car)?.dc, null);
+  for (const year of ["204", "0000", "20xx", "9999"]) {
+    assert.equal(
+      parseVehicle("80", "7", "", "Unknown", { ...car, year }),
+      null,
+    );
+  }
+  assert.deepEqual(parseVehicle("80", "7", "", "Unknown", emptyCar), {
+    capacity: 80,
+    ac: 7,
+    dc: null,
+    inlet: "Unknown",
+  });
+});
+
+test("driver edit, clearing and vehicle removal are independent of bookmarks", async () => {
+  const storage = profileStorage();
+  const driver = contactStore(storage);
+  const ev = vehicleStore(storage);
+  const vehicle = parseVehicle("75", "7.2", "", "Unknown");
+  await ev.write(vehicle);
+  await driver.write({ ...emptyContact, city: "  Dayton " });
+  assert.deepEqual(await contactStore(storage).read(), {
+    ...emptyContact,
+    city: "Dayton",
+  });
+  const updated = {
+    name: "Sam",
+    email: "sam@example.org",
+    phone: "+1 (216) 555-0100",
+    city: "",
+  };
+  await driver.write(updated);
+  await ev.write(null);
+  assert.deepEqual(await contactStore(storage).read(), updated);
+  await ev.write(vehicle);
+  await driver.write(null);
+  assert.equal(await contactStore(storage).read(), null);
+  assert.deepEqual(await vehicleStore(storage).read(), vehicle);
+  assert.equal(storage.data.get("voltpilot.saved.v1"), "bookmark");
+});
+
+test("invalid driver edits and storage errors leave previous records alone", async () => {
+  const storage = profileStorage();
+  const initial = { ...emptyContact, name: "Test" };
+  await contactStore(storage).write(initial);
+  for (const change of [
+    { email: "broken" },
+    { phone: "abc" },
+    { name: "  " },
+  ]) {
+    await assert.rejects(
+      contactStore(storage).write({ ...initial, ...change }),
+    );
+  }
+  assert.equal(contactError(emptyContact), "");
+  const fail = async () => {
+    throw Error("simulated storage failure");
+  };
+  const broken = { ...storage, setItem: fail, removeItem: fail };
+  await assert.rejects(
+    contactStore(broken).write({ ...initial, name: "Other" }),
+  );
+  await assert.rejects(contactStore(broken).write(null));
+  assert.deepEqual(await contactStore(storage).read(), initial);
+  storage.data.set("voltpilot.driver.v1", '{"name":42}');
+  await assert.rejects(contactStore(storage).read());
+  await contactStore(storage).write(null);
+  assert.equal(storage.data.get("voltpilot.saved.v1"), "bookmark");
+});

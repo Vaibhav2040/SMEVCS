@@ -15,10 +15,21 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { directions, estimate, matches, Station, toggle } from "./driver";
 
+import {
+  Contact,
+  contactLabels,
+  contactError,
+  contactStore,
+  emptyContact,
+} from "./profile";
 import { createDirectory, offline } from "./directory";
 
 import {
   Vehicle,
+  Car,
+  carLabels,
+  emptyCar,
+  validYear,
   inlets,
   parseVehicle,
   vehicleStore,
@@ -61,6 +72,137 @@ function Button({
 
 const vehicles = vehicleStore(AsyncStorage);
 
+const contacts = contactStore(AsyncStorage);
+
+function DriverEditor({
+  busy,
+  lock,
+}: {
+  busy: boolean;
+  lock: (b: boolean) => void;
+}) {
+  const [saved, setSaved] = useState<Contact | null>(null);
+  const [fields, edit] = useState(emptyContact);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+  function restore() {
+    setStatus("loading");
+    contacts
+      .read()
+      .then((value) => {
+        setSaved(value);
+        edit(value ?? emptyContact);
+        setStatus("ready");
+      })
+      .catch(() => setStatus("error"));
+  }
+  useEffect(restore, []);
+  async function persist(next: Contact | null) {
+    lock(true);
+    try {
+      await contacts.write(next);
+      setSaved(next);
+      edit(next ?? emptyContact);
+      setStatus("ready");
+      Alert.alert(next ? "Driver details saved" : "Driver details cleared");
+    } catch {
+      Alert.alert("Could not update driver details", "Please retry.");
+    } finally {
+      lock(false);
+    }
+  }
+  const error = contactError(fields);
+  const hasDetails = Object.values(fields).some((v) => v.trim());
+  return (
+    <ScrollView
+      automaticallyAdjustKeyboardInsets
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ paddingBottom: 40 }}
+    >
+      <View style={css.hero}>
+        <Text style={css.tag}>DRIVER · OPTIONAL</Text>
+        <Text style={[css.title, { color: "white" }]}>
+          {saved?.name || "Driver details"}
+        </Text>
+        <Text style={{ color: "white" }}>
+          Use VoltPilot as a guest. These details stay on this device. Clear
+          them here at any time.
+        </Text>
+      </View>
+      {status === "loading" ? (
+        <Text>Loading driver details…</Text>
+      ) : status === "error" ? (
+        <View>
+          <Text style={css.note}>
+            Could not read driver details. Your car is stored separately.
+          </Text>
+          <Button label="Retry" run={restore} disabled={busy} />
+        </View>
+      ) : (
+        <>
+          {(Object.keys(contactLabels) as (keyof Contact)[]).map((key) => (
+            <View key={key}>
+              <Text style={css.note}>{contactLabels[key]}</Text>
+              <TextInput
+                style={css.field}
+                accessibilityLabel={contactLabels[key]}
+                autoCorrect={false}
+                autoCapitalize={key === "email" ? "none" : "words"}
+                keyboardType={
+                  key === "email"
+                    ? "email-address"
+                    : key === "phone"
+                      ? "phone-pad"
+                      : "default"
+                }
+                value={fields[key]}
+                editable={!busy}
+                maxLength={key === "email" ? 254 : 100}
+                onChangeText={(v) => edit((old) => ({ ...old, [key]: v }))}
+              />
+            </View>
+          ))}
+          <Text style={css.note}>
+            {error || "All fields are optional. Save before switching tabs."}
+          </Text>
+          <View style={css.row}>
+            <Button
+              label="Save driver"
+              on
+              disabled={busy || !!error || !hasDetails}
+              run={() => void persist(fields)}
+            />
+          </View>
+        </>
+      )}
+      {(saved || status === "error") && (
+        <View style={css.row}>
+          <Button
+            label="Clear driver details"
+            disabled={busy}
+            run={() =>
+              Alert.alert(
+                "Clear driver details?",
+                "Your vehicle and saved stations will stay on this device.",
+                [
+                  { text: "Cancel", style: "cancel" },
+                  {
+                    text: "Clear",
+                    style: "destructive",
+                    onPress: () => void persist(null),
+                  },
+                ],
+              )
+            }
+          />
+        </View>
+      )}
+    </ScrollView>
+  );
+}
+
 function VehicleEditor({
   vehicle,
   changed,
@@ -80,7 +222,11 @@ function VehicleEditor({
   const [inlet, choose] = useState<Vehicle["inlet"]>(
     vehicle?.inlet ?? "Unknown",
   );
-  const draft = parseVehicle(fields[0], fields[1], fields[2], inlet);
+  const [car, setCar] = useState(vehicle?.car ?? emptyCar);
+  const draft = parseVehicle(fields[0], fields[1], fields[2], inlet, car);
+  const title = [vehicle?.car?.year, vehicle?.car?.make, vehicle?.car?.model]
+    .filter(Boolean)
+    .join(" ");
   async function persist(next: Vehicle | null) {
     lock(true);
     try {
@@ -89,6 +235,7 @@ function VehicleEditor({
       if (!next) {
         edit(["", "", ""]);
         choose("Unknown");
+        setCar(emptyCar);
       }
       Alert.alert(next ? "Vehicle saved on this device" : "Vehicle removed");
     } catch {
@@ -102,6 +249,8 @@ function VehicleEditor({
   }
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
+      keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ paddingBottom: 40 }}
     >
@@ -109,13 +258,42 @@ function VehicleEditor({
         <Text style={css.tag}>MY VEHICLE</Text>
         <Text style={[css.title, { color: "white" }]}>
           {vehicle
-            ? vehicle.capacity + " kWh · " + vehicle.inlet
+            ? title || vehicle.capacity + " kWh · " + vehicle.inlet
             : "Set up your EV"}
         </Text>
         <Text style={{ color: "white" }}>
-          Stored on this device only. Use your vehicle manual for limits.
+          {title && vehicle
+            ? vehicle.capacity + " kWh · " + vehicle.inlet + "\n"
+            : ""}
+          Use your manual for limits. Removing this car keeps driver details and
+          bookmarks.
         </Text>
       </View>
+      <Text style={css.note}>
+        Car details are optional. Save before switching tabs.
+      </Text>
+      <View style={css.grid}>
+        {(Object.keys(carLabels) as (keyof Car)[]).map((key) => (
+          <View key={key} style={{ width: "48%", justifyContent: "flex-end" }}>
+            <Text style={css.note}>{carLabels[key]}</Text>
+            <TextInput
+              style={css.field}
+              accessibilityLabel={carLabels[key]}
+              editable={!busy}
+              autoCorrect={false}
+              value={car[key]}
+              keyboardType={key === "year" ? "number-pad" : "default"}
+              maxLength={key === "year" ? 4 : 80}
+              onChangeText={(v) => setCar((old) => ({ ...old, [key]: v }))}
+            />
+          </View>
+        ))}
+      </View>
+      {!validYear(car.year) && (
+        <Text style={css.note}>
+          Enter a valid four-digit model year or leave it blank.
+        </Text>
+      )}
       {[
         "Usable battery (kWh)",
         "Maximum AC input (kW)",
@@ -148,9 +326,11 @@ function VehicleEditor({
         ))}
       </View>
       <Text style={css.note}>
-        {draft
-          ? "Charge time will start with this battery size. Select AC or DC and enter charger power."
-          : "Enter positive battery and AC values. Leave DC blank if unknown or unsupported."}
+        {!validYear(car.year)
+          ? null
+          : draft
+            ? "Charge time will start with this battery size. Select AC or DC and enter charger power."
+            : "Enter positive battery and AC values. Leave DC blank if unknown or unsupported."}
       </Text>
       <View style={css.row}>
         <Button
@@ -306,6 +486,7 @@ function Driver() {
       .catch(() => setReady("error"));
   }
   useEffect(restore, []);
+  const [section, setSection] = useState("Vehicle");
   const [tab, page] = useState("Find");
   const [state, region] = useState("OH");
   const [directory] = useState(() => createDirectory());
@@ -361,7 +542,7 @@ function Driver() {
         VoltPilot<Text style={{ color: "#cf551e" }}> /</Text>
       </Text>
       <View style={css.row}>
-        {["Find", "Saved", "Charge time", "EV"].map((t) => (
+        {["Find", "Saved", "Charge time", "Profile"].map((t) => (
           <Button
             key={t}
             label={t}
@@ -376,7 +557,22 @@ function Driver() {
           />
         ))}
       </View>
-      {tab === "EV" ? (
+      {tab === "Profile" && (
+        <View style={css.row}>
+          {["Vehicle", "Driver"].map((name) => (
+            <Button
+              key={name}
+              label={name}
+              on={section === name}
+              disabled={writing}
+              run={() => setSection(name)}
+            />
+          ))}
+        </View>
+      )}
+      {tab === "Profile" && section === "Driver" ? (
+        <DriverEditor busy={writing} lock={lockVehicle} />
+      ) : tab === "Profile" ? (
         ready === "ready" ? (
           <VehicleEditor
             vehicle={vehicle}
@@ -398,7 +594,7 @@ function Driver() {
               run={() =>
                 Alert.alert(
                   "Clear saved vehicle?",
-                  "This removes only the local profile.",
+                  "This removes only the vehicle. Driver details and bookmarks stay saved.",
                   [
                     { text: "Cancel" },
                     {
@@ -504,7 +700,8 @@ function Driver() {
             </Text>
           )}
           <Text style={css.note}>
-            {rows.length} {rows.length === 1 ? "match" : "matches"} · No live availability
+            {rows.length} {rows.length === 1 ? "match" : "matches"} · No live
+            availability
           </Text>
           <FlatList
             data={rows}
@@ -573,6 +770,11 @@ const css = StyleSheet.create({
     alignItems: "center",
     gap: 6,
     marginVertical: 5,
+  },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
   },
   btn: {
     backgroundColor: "#dceade",
