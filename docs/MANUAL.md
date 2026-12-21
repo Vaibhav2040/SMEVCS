@@ -64,3 +64,12 @@ Space) list Cleveland, CHAdeMO and CCS and carry a DC fast badge.
 
 **M2 partial.** The DC fast filter is off. Keep Cleveland and CCS selected,
 enable DC fast and inspect each remaining result. The count may stay at 5.
+
+**M2 follow-up at 7:29 on the simulator clock.** The screenshot shows
+Cleveland with both CCS and DC fast selected. AFDC Ohio still reports
+5 matches and “No live availability”. Church Square and Transformer Station
+Contemporary Art Space both show Cleveland, CCS and a DC fast badge.
+The other three results and the AFDC retrieval time remain unverified.
+
+Separately, all 21 mobile tests passed with `npm test`, including the
+synthetic AFDC normalization and combined search test.
