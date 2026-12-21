@@ -23,6 +23,8 @@ import {
   parseVehicle,
   vehicleStore,
   plugNote,
+  profileMatch,
+  chargingPower,
 } from "./vehicle";
 
 const key = "voltpilot.saved.v1";
@@ -147,7 +149,7 @@ function VehicleEditor({
       </View>
       <Text style={css.note}>
         {draft
-          ? "Charge time will start with this battery size. Check power manually."
+          ? "Charge time will start with this battery size. Select AC or DC and enter charger power."
           : "Enter positive battery and AC values. Leave DC blank if unknown or unsupported."}
       </Text>
       <View style={css.row}>
@@ -191,7 +193,11 @@ function Calculator({ vehicle }: { vehicle: Vehicle | null }) {
     "80",
     "7.2",
   ]);
-  const result = estimate(values);
+  const [mode, setMode] = useState<"AC" | "DC">("AC");
+  const power = chargingPower(values[3], mode, vehicle);
+  const result = power
+    ? estimate([...values.slice(0, 3), String(power.kw)])
+    : null;
   return (
     <FlatList
       keyboardShouldPersistTaps="handled"
@@ -199,18 +205,33 @@ function Calculator({ vehicle }: { vehicle: Vehicle | null }) {
         "Usable battery (kWh)",
         "Current charge (%)",
         "Target charge (%)",
-        "Effective power (kW)",
+        vehicle && (mode === "AC" || vehicle.dc !== null)
+          ? "Charger power (kW)"
+          : "Manual effective power (kW)",
       ]}
       ListHeaderComponent={
         <View style={css.hero}>
           <Text style={css.tag}>ESTIMATED CHARGE TIME</Text>
-          {vehicle && (
-            <Text style={{ color: "white" }}>
-              Vehicle limits · AC {vehicle.ac} kW
-              {vehicle.dc !== null ? " · DC " + vehicle.dc + " kW" : ""}. Set
-              effective power manually.
-            </Text>
-          )}
+          <View style={css.row}>
+            {(["AC", "DC"] as const).map((m) => (
+              <Button
+                key={m}
+                label={m === mode ? "✓ " + m : m}
+                run={() => {
+                  if (m !== mode) {
+                    setMode(m);
+                    set((v) => [...v.slice(0, 3), ""]);
+                  }
+                }}
+                on={m === mode}
+              />
+            ))}
+          </View>
+          <Text style={{ color: "white" }}>
+            {power
+              ? power.reason + " · " + power.kw + " kW"
+              : "Enter positive power for " + mode}
+          </Text>
           <Text style={[css.title, { color: "white" }]}>
             {result
               ? Math.floor(result.minutes / 60) +
@@ -242,8 +263,9 @@ function Calculator({ vehicle }: { vehicle: Vehicle | null }) {
       )}
       ListFooterComponent={
         <Text style={css.note}>
-          Use the lower of vehicle and charger limits. Assumes constant power
-          and 90% efficiency. Cold weather and tapering can add time.
+          Enter the charger rating. If the vehicle limit is unknown, enter a
+          verified effective power manually. Assumes constant power and 90%
+          efficiency. Cold weather and tapering can add time.
         </Text>
       }
     />
@@ -325,8 +347,11 @@ function Driver() {
       return Alert.alert("Enter a two-letter US state code");
     await directory.load(code, show);
   }
-  const rows = (tab === "Saved" ? saved : stations).filter((s) =>
-    matches(s, query, plug, fast),
+  const rows = (tab === "Saved" ? saved : stations).filter(
+    (s) =>
+      matches(s, query, plug === "profile" ? "" : plug, fast) &&
+      (plug !== "profile" ||
+        (vehicle && profileMatch(vehicle.inlet, s.plugs, fast))),
   );
   return (
     <SafeAreaView
@@ -451,6 +476,17 @@ function Driver() {
             onChangeText={search}
           />
           <View style={css.row}>
+            {vehicle && vehicle.inlet !== "Unknown" && (
+              <Button
+                label={
+                  plug === "profile"
+                    ? "Clear EV filter"
+                    : "My EV · " + vehicle.inlet
+                }
+                on={plug === "profile"}
+                run={() => select(plug === "profile" ? "" : "profile")}
+              />
+            )}
             {["CCS", "J1772", "NACS", "CHADEMO"].map((p) => (
               <Button
                 key={p}
@@ -461,6 +497,12 @@ function Driver() {
             ))}
             <Button label="DC fast" on={fast} run={() => filter(!fast)} />
           </View>
+          {plug === "profile" && (
+            <Text style={css.note}>
+              Possible {vehicle?.inlet} fits only. Adapters excluded. Verify
+              plug, speed and access with the operator.
+            </Text>
+          )}
           <Text style={css.note}>
             {rows.length} matches · No live availability
           </Text>

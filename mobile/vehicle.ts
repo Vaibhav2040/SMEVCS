@@ -101,3 +101,39 @@ export function plugNote(inlet: Inlet, plugs: string[]) {
     ? "Connector uncertain · verify before travel"
     : "Selected inlet not listed · check adapters and access";
 }
+
+// Match only explicitly listed plugs. An AC socket at a mixed site
+// does not establish that its DC fast charger fits this vehicle.
+export function profileMatch(inlet: Inlet, plugs: string[], fast: boolean) {
+  if (inlet === "Unknown") return false;
+  return plugs.some((label) => {
+    const plug = variant(label);
+    if (fast && (plug === "Type 1" || plug === "Type 2")) return false;
+    return (
+      plug === inlet ||
+      (inlet === "CCS1" && plug === "Type 1") ||
+      (inlet === "CCS2" && plug === "Type 2")
+    );
+  });
+}
+
+export function chargingPower(
+  input: string,
+  mode: "AC" | "DC",
+  vehicle: Vehicle | null,
+) {
+  const station = decimal(input);
+  if (!positive(station)) return null;
+  const limit = mode === "AC" ? vehicle?.ac : vehicle?.dc;
+  if (limit == null)
+    return { kw: station, reason: "Manual power · vehicle limit unknown" };
+  return {
+    kw: Math.min(limit, station),
+    reason:
+      limit === station
+        ? "Equal limits"
+        : limit < station
+          ? "Vehicle limit"
+          : "Charger limit",
+  };
+}

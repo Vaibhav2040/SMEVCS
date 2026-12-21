@@ -265,3 +265,33 @@ test("profile edits and removal survive process restart with file-backed storage
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+import { profileMatch, chargingPower } from "./vehicle";
+test("profile filter excludes ambiguous, incompatible and adapter-only options", () => {
+  assert.ok(profileMatch("CCS1", ["J1772"], false));
+  assert.ok(profileMatch("CCS2", ["Type 2"], false));
+  assert.ok(profileMatch("CCS2", ["CCS-2"], true));
+  assert.ok(!profileMatch("CCS1", ["CCS", "J1772"], true));
+  assert.ok(!profileMatch("CCS1", ["CCS2", "NACS"], false));
+  assert.ok(!profileMatch("Unknown", ["Unknown"], false));
+  assert.ok(!profileMatch("Type 1", [], false));
+});
+test("AC limit of 7.2 kW caps an 11 kW station at 417 minutes for 45 kWh", () => {
+  const v = parseVehicle("75", "7.2", "150", "CCS1");
+  const p = chargingPower("11", "AC", v);
+  assert.deepEqual(p, { kw: 7.2, reason: "Vehicle limit" });
+  assert.equal(estimate(["75", "20", "80", String(p?.kw)])?.minutes, 417);
+  assert.deepEqual(chargingPower("50", "DC", v), {
+    kw: 50,
+    reason: "Charger limit",
+  });
+  assert.equal(chargingPower("250", "DC", v)?.kw, 150);
+  assert.equal(chargingPower("7,2", "AC", v)?.reason, "Equal limits");
+});
+test("unknown power requires positive manual input without borrowing the AC limit", () => {
+  const v = parseVehicle("75", "7.2", "", "Unknown");
+  assert.equal(chargingPower("50", "DC", v)?.kw, 50);
+  assert.match(chargingPower("11", "AC", null)!.reason, /Manual/);
+  for (const input of ["", "-1", "0", "Infinity"])
+    assert.equal(chargingPower(input, "DC", v), null);
+});

@@ -6,7 +6,9 @@
     "test": "tsx --test driver.test.ts",
     "typecheck": "tsc --noEmit",
     "start": "expo start",
-    "bundle": "expo export --platform ios --platform android --max-workers 2"
+    "bundle": "expo export --platform ios --platform android --max-workers 2",
+    "check:ios": "bash check-ios.sh",
+    "postbundle": "bash check-ios.sh || { code=$?; if [ \"$code\" != 2 ] || [ \"$(uname -s)\" = Darwin ]; then exit \"$code\"; fi; }"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.2.0",
