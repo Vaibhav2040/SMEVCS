@@ -28,3 +28,14 @@ locations and notifications.
 | M7 | Bookmark a sample. Save 75 kWh, AC 7.2 kW, blank DC, Type 1. Force quit and reopen. | EV retains fields and Charge time starts at 75 kWh. |
 | M8 | Try zero AC, then edit to 82 kWh, AC 11 kW, DC 150 kW, CCS2. Save and restart. | Invalid save blocked. Updated fields persist. Generic CCS on an AFDC listing stays uncertain. |
 | M9 | Cancel removal, then confirm removal and restart. | Cancellation retains the profile. Confirmed removal clears it and leaves the bookmark accessible. |
+
+## Every mobile build · iOS Simulator
+
+Follow [Mac setup](../mobile/README.md). Record commit, Xcode, device, iOS
+version, visible launch, changed flows and redacted evidence. Mark blocked
+when unavailable. Repeat M7–M9 for profile changes.
+
+| ID | Action | Expected result |
+|---|---|---|
+| M10 | Save CCS1, load offline samples, tap My EV then DC fast and clear filters | J1772 is a possible AC fit. Generic CCS never establishes DC fit. Clearing restores the list. |
+| M11 | Save 75 kWh, AC 7.2 kW and blank DC. Enter 11 kW AC at 20–80%, then switch to DC | Vehicle limit 7.2 kW, 6 h 57 min. DC clears the input and accepts manual effective power. |

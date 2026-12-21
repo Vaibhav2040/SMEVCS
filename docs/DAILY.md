@@ -53,3 +53,11 @@ parent SHA, tested tree and Node version. From mobile/, npm test passed
 18/18, npm run typecheck and npm run bundle both exited 0. Restart tests
 used fresh Node processes and a file-backed adapter. Native AsyncStorage
 and device UI still need [M7–M9](MANUAL.md) on each platform.
+
+## 2026-12-20 · VOL-19 and VOL-20
+
+From 0fbff66 added an optional profile filter and AC/DC limits. The
+[run log](evidence/20261220-VOL-19-20.log) starts with UTC time, parent
+revision and tested tree. In mobile, npm test passed 21/21, npm run
+typecheck and npm run bundle passed. iOS Simulator BLOCKED on Linux
+(standalone npm run check:ios exit 2). Mac build, launch and M7–M11 pending.

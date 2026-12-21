@@ -1,0 +1,92 @@
+Mon Dec 21 00:07:14 UTC 2026
+0fbff66339a98c4ea5b6d55a6c06406218109e78
+af5456d637b75df4c80265ff16eaf3a47bbfb47b
+v24.22.3
+
+> mobile@1.0.0 test
+> tsx --test driver.test.ts
+
+✔ charge time includes 10% losses and rounds up (1.972201ms)
+✔ rejects absent, inverted and impossible inputs (0.172199ms)
+✔ AFDC normalization and combined search (0.362885ms)
+✔ saved snapshots toggle by stable ID after serialization (0.215915ms)
+✔ directions use native handlers and exclude samples (0.155824ms)
+✔ timeout clears previous results, labels samples and recovers on retry (22.08506ms)
+✔ 429 clears previous results, labels samples and recovers on retry (0.487953ms)
+✔ malformed clears previous results, labels samples and recovers on retry (0.474692ms)
+✔ wrong state clears previous results, labels samples and recovers on retry (0.420602ms)
+✔ invalid rows clears previous results, labels samples and recovers on retry (0.218778ms)
+✔ network clears previous results, labels samples and recovers on retry (0.193791ms)
+✔ late response cannot replace a newer state (0.317527ms)
+✔ valid empty response stays empty (0.194962ms)
+✔ vehicle values accept local decimals and optional DC (0.339239ms)
+✔ vehicle validation rejects invalid fields and unspecified CCS variant (0.15352ms)
+✔ regional connectors never infer fit from ambiguous saved data (0.316556ms)
+✔ invalid persisted data and failed updates surface without hidden resets (0.687553ms)
+✔ profile edits and removal survive process restart with file-backed storage (999.588099ms)
+✔ profile filter excludes ambiguous, incompatible and adapter-only options (0.31282ms)
+✔ AC limit of 7.2 kW caps an 11 kW station at 417 minutes for 45 kWh (0.2931ms)
+✔ unknown power requires positive manual input without borrowing the AC limit (0.212899ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1321.655413
+
+> mobile@1.0.0 typecheck
+> tsc --noEmit
+
+
+> mobile@1.0.0 bundle
+> expo export --platform ios --platform android --max-workers 2
+
+Starting Metro Bundler
+| (node:6438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:6439) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+iOS node_modules/expo/AppEntry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (587/587)
+Android node_modules/expo/AppEntry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (585/585)
+Android Bundled 4043ms node_modules/expo/AppEntry.js (585 modules)
+iOS Bundled 5705ms node_modules/expo/AppEntry.js (587 modules)
+
+› android bundles (1):
+_expo/static/js/android/AppEntry-a752cf31a8bdaccc710a6eb38c8e34ea.hbc (1.77 MB)
+
+› ios bundles (1):
+_expo/static/js/ios/AppEntry-a8899092d66c3bd71c1e4db6da141e00.hbc (1.77 MB)
+
+› Files (1):
+metadata.json (250 B)
+
+Exported: dist
+
+> mobile@1.0.0 postbundle
+> bash check-ios.sh || { code=$?; if [ "$code" != 2 ] || [ "$(uname -s)" = Darwin ]; then exit "$code"; fi; }
+
+iOS Simulator check Mon Dec 21 00:07:29 UTC 2026
+0fbff66339a98c4ea5b6d55a6c06406218109e78
+M  App.tsx
+A  check-ios.sh
+M  driver.test.ts
+M  package.json
+M  vehicle.ts
+iOS Simulator BLOCKED — macOS and Xcode required on this Linux host
+8b83401c120fc15c80e041ab86d8b73782d1ec40068aba40b66ee95ee3efcfad  dist/_expo/static/js/android/AppEntry-a752cf31a8bdaccc710a6eb38c8e34ea.hbc
+bf854cdb8e3dce179265e4644c616cec71e6344255c2e5b62d91557fd2d0066e  dist/_expo/static/js/ios/AppEntry-a8899092d66c3bd71c1e4db6da141e00.hbc
+
+> mobile@1.0.0 check:ios
+> bash check-ios.sh
+
+iOS Simulator check Mon Dec 21 00:07:33 UTC 2026
+0fbff66339a98c4ea5b6d55a6c06406218109e78
+M  App.tsx
+A  check-ios.sh
+M  driver.test.ts
+M  package.json
+M  vehicle.ts
+iOS Simulator BLOCKED — macOS and Xcode required on this Linux host
+Standalone check:ios exit 2

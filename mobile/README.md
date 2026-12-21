@@ -42,7 +42,37 @@ manual or choose Unknown. Save before switching tabs. Edit and save again
 to update, or confirm Remove to clear only the profile. AsyncStorage uses
 voltpilot.vehicle.v1 independently of bookmarks. No VIN or account is needed.
 
-Charge time starts with the saved capacity. Set effective power manually
-using the lower applicable charger and vehicle limits. Station notes compare
-reported labels only. Generic CCS stays uncertain. A listed inlet cannot
-guarantee access, adapter compatibility or availability.
+In Find or Saved, tap My EV to show possible inlet matches. Tap Clear EV
+filter or choose another connector to override it. Ambiguous CCS and
+adapter-only options do not qualify. AC matches alone cannot qualify
+for the DC fast filter. Verify access and actual port power with the operator.
+
+Charge time starts with the saved capacity. Select AC or DC and enter
+the charger rating. The app applies the lower known limit. When no
+vehicle limit is saved, enter verified effective power manually.
+
+## iOS Simulator on a personal Mac
+
+Install full Xcode, an iOS runtime in Xcode Settings under Components
+(or Platforms), CocoaPods and Node 22. Open Xcode → Open Developer Tool →
+Simulator, or use the first command below. Boot one dedicated test iPhone.
+Use a checkout of feature/voltpilot, starting at its repository root.
+
+```sh
+open -a Simulator
+cd mobile
+npm ci
+npm run check:ios
+```
+
+The check uses a temporary source copy, builds a Release app locally,
+installs it on the booted test phone and requests a relaunch. Use a simulator
+with synthetic data only. With multiple phones booted set VP_SIM_UDID to
+the chosen ID from xcrun simctl list devices booted. The bundle command
+runs this check automatically after both exports. Linux reports BLOCKED
+while preserving the export result. The standalone check exits 2 for missing
+prerequisites. The Mac build path still needs first-run validation.
+
+For every build capture the device, runtime, revision, launch result and
+changed flows in [the manual record](../docs/MANUAL.md). Confirm the UI
+opens and responds. A process ID alone cannot establish that the UI works.

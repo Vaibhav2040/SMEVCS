@@ -10,3 +10,5 @@ This personal project combines a Java charging station app with a US station fin
 - For full integration use JDK 11, Maven, Tomcat 9 (javax.servlet), MySQL and database/schema.sql in an empty development database. Run mvn clean package. Do not commit secrets, compiled output, account records or local database dumps.
 - Driver and operator pages use session checks in UserHome.jsp and AdminHome.jsp. Shared dashboard code is in voltpilot/dash.js and product.css. The other account pages use shell.css. Preserve controller routes and form parameter names.
 - The public station directory is independent of local slots. It has no live occupancy. Simulation is illustrative, with no physical charger controls. Report assumptions and distinguish tests from real deployments.
+
+- After every mobile build check iOS Simulator per mobile/README.md and record changed flows per docs/MANUAL.md. Report blocked checks separately from exports.
