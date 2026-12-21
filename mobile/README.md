@@ -34,6 +34,19 @@ Studio or Xcode and the Expo CLI (npx expo run:android or run:ios).
   expect 45 kWh added in 6 h 57 min at 90% efficiency with no taper.
   Operator features stay in the web app.
 
+## Station access
+
+Find and newly saved public listings show the network, published hours,
+restrictions and last confirmation date. Read the full hours text for
+exceptions such as customer-only access. “None reported” means the source
+did not flag a restriction. “Unknown” means the flag and notes are missing.
+Verify access with the operator before leaving. Hours and confirmation dates
+do not establish that a charger is open, working or available.
+
+Saved stations are snapshots. For older bookmarks without details, search
+again in Find. Saving a new station keeps the fields available offline.
+Fictional samples omit the AFDC detail block.
+
 ## Driver and vehicle profile
 
 Find, Saved and Charge time work without a profile or account. Open Profile →

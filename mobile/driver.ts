@@ -13,6 +13,52 @@ export function estimate(values: string[]) {
     : null;
 }
 
+export type StationAccess = {
+  network: string;
+  hours: string;
+  restrictions: string;
+  confirmed: string;
+  restricted: boolean;
+};
+
+function textField(value: unknown) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+// AFDC supplies a calendar date. Never substitute updated_at or shift time zones.
+function confirmation(value: unknown) {
+  const date = textField(value);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "";
+  const time = Date.parse(date + "T00:00:00Z");
+  return Number.isFinite(time) && new Date(time).toISOString().startsWith(date)
+    ? date
+    : "";
+}
+
+function stationAccess(row: Record<string, unknown>): StationAccess {
+  const group = textField(row.groups_with_access_code);
+  const detail = textField(row.access_detail_code);
+  const restricted = row.restricted_access === true;
+  const note =
+    group.replace(/^public\s*(?:-\s*|$)/i, "") ||
+    (detail === "CALL"
+      ? "Call ahead"
+      : detail === "CREDIT_CARD_ALWAYS"
+        ? "Credit card at all times"
+        : detail.replace(/_/g, " "));
+  return {
+    network: textField(row.ev_network),
+    hours: textField(row.access_days_time),
+    restrictions:
+      [restricted ? "Restricted access" : "", note]
+        .filter(Boolean)
+        .join(" · ") ||
+      (row.restricted_access === false ? "None reported" : ""),
+    confirmed: confirmation(row.date_last_confirmed),
+    restricted,
+  };
+}
+
 export type Station = {
   id: string;
   name: string;
@@ -22,6 +68,7 @@ export type Station = {
   lat: number;
   lon: number;
   sample: boolean;
+  access?: StationAccess; // Absent on samples and pre-VOL-16 bookmarks.
 };
 
 export const samples: Station[] = [
@@ -92,6 +139,7 @@ export function parseStations(data: unknown): Station[] {
         lat: row.latitude,
         lon: row.longitude,
         sample: false,
+        access: stationAccess(row),
       },
     ];
   });

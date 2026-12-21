@@ -111,3 +111,12 @@ Use synthetic details. Preserve existing user records. Only remove records creat
 | M17 | Cancel, then confirm clearing Driver. Restore a test name and remove only the car. Relaunch after each. | Cancellation preserves the entry. Each deletion leaves the other section and bookmark intact. |
 
 [Release results and synthetic screenshots](VOL-62/README.md) · M14–M17 passed on VoltPilot-Test, iOS 26.5. Android pending.
+
+### VOL-16 · Station access
+
+| ID | Action | Expected result |
+|---|---|---|
+| M18 | Load OH. Compare a restricted listing, one with missing hours and a 24-hour listing against AFDC. | Address, network, notes, restrictions and confirmation date match the feed. Missing hours stay unknown. No live status or free-port claim. |
+| M19 | Open a legacy bookmark. Save a different public station, restart and check Saved before reloading AFDC. Remove only the new test bookmark. | Older records stay usable with a missing-details notice. The new snapshot retains access details. Samples have no AFDC metadata. |
+
+[Live Ohio checks, initial search issues and retest screenshots](VOL-16/README.md) · M18 and M19 passed on VoltPilot-Test, iOS 26.5. Android pending.

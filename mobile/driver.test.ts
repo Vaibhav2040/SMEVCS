@@ -410,3 +410,91 @@ test("invalid driver edits and storage errors leave previous records alone", asy
   await contactStore(storage).write(null);
   assert.equal(storage.data.get("voltpilot.saved.v1"), "bookmark");
 });
+
+function listingWith(fields: Record<string, unknown>) {
+  return parseStations({
+    fuel_stations: [
+      {
+        id: 507,
+        station_name: "Example",
+        latitude: 40,
+        longitude: -82,
+        ...fields,
+      },
+    ],
+  })[0];
+}
+
+test("public stations can have access restrictions and hours with exceptions", () => {
+  const listing = listingWith({
+    street_address: "10 Example St",
+    city: "Example",
+    state: "OH",
+    zip: "43000",
+    ev_network: "  Example Network  ",
+    access_days_time: "Mon–Fri 9–5; customers only",
+    restricted_access: true,
+    groups_with_access_code: "Public - Call ahead",
+    access_detail_code: "CALL",
+    date_last_confirmed: "2024-02-29",
+    updated_at: "2025-06-01T00:00:00Z",
+  });
+  assert.equal(listing.address, "10 Example St, Example, OH, 43000");
+  assert.deepEqual(listing.access, {
+    network: "Example Network",
+    hours: "Mon–Fri 9–5; customers only",
+    restrictions: "Restricted access · Call ahead",
+    restricted: true,
+    confirmed: "2024-02-29",
+  });
+  const saved = JSON.parse(JSON.stringify(toggle([], listing)));
+  assert.deepEqual(saved[0].access, listing.access);
+  const { access, ...legacy } = listing;
+  assert.deepEqual(toggle([legacy], listing), []);
+  assert.equal(directions(legacy, true), directions(listing, true));
+});
+
+test("unknown access and malformed dates do not become unrestricted or current", () => {
+  for (const date of [null, "2025-02-29", "2023-11-31", "yesterday", 17]) {
+    assert.deepEqual(
+      listingWith({
+        access_days_time: "  ",
+        ev_network: {},
+        date_last_confirmed: date,
+        groups_with_access_code: "Public",
+        restricted_access: "false",
+        updated_at: "2026-12-20",
+      }).access,
+      {
+        hours: "",
+        network: "",
+        confirmed: "",
+        restrictions: "",
+        restricted: false,
+      },
+    );
+  }
+  assert.equal(
+    listingWith({ restricted_access: true }).access?.restrictions,
+    "Restricted access",
+  );
+  assert.equal(
+    listingWith({ restricted_access: false }).access?.restrictions,
+    "None reported",
+  );
+  assert.equal(samples[0].access, undefined);
+});
+
+test("access detail fallback survives missing group labels and a false restriction flag", () => {
+  for (const [code, note] of [
+    ["CALL", "Call ahead"],
+    ["CREDIT_CARD_ALWAYS", "Credit card at all times"],
+    ["PERMIT_ONLY", "PERMIT ONLY"],
+  ]) {
+    const row = listingWith({
+      restricted_access: false,
+      access_detail_code: code,
+    });
+    assert.equal(row.access?.restrictions, note);
+  }
+});

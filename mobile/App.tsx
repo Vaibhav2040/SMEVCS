@@ -471,6 +471,39 @@ async function navigate(s: Station) {
   }
 }
 
+function AccessDetails({ station }: { station: Station }) {
+  if (station.sample) return null;
+  const info = station.access;
+  if (!info) {
+    return (
+      <Text style={css.note}>
+        Access details unavailable in this saved copy. Check Find for a newer
+        listing.
+      </Text>
+    );
+  }
+  return (
+    <View style={css.access}>
+      <Text style={css.detail}>
+        <Text style={css.label}>Network </Text>
+        {info.network || "Not listed"}
+      </Text>
+      <Text style={css.detail}>
+        <Text style={css.label}>Hours </Text>
+        {info.hours || "Not listed"}
+      </Text>
+      <Text style={[css.detail, info.restricted && { color: "#a13b0e" }]}>
+        <Text style={css.label}>Restrictions </Text>
+        {info.restrictions || "Unknown"}
+      </Text>
+      <Text style={css.detail}>
+        <Text style={css.label}>Last confirmed </Text>
+        {info.confirmed || "Not listed"}
+      </Text>
+    </View>
+  );
+}
+
 function Driver() {
   const [vehicle, changeVehicle] = useState<Vehicle | null>(null);
   const [writing, lockVehicle] = useState(false);
@@ -662,7 +695,9 @@ function Driver() {
             </View>
           )}
           <Text style={css.note}>
-            {tab === "Saved" ? "Saved on this device" : source}
+            {tab === "Saved"
+              ? "Saved on this device · Details may change"
+              : source}
           </Text>
           <TextInput
             style={css.field}
@@ -722,13 +757,14 @@ function Driver() {
                 </Text>
                 <Text style={[css.title, { fontSize: 20 }]}>{s.name}</Text>
                 <Text style={css.note}>
-                  {s.address}
+                  {s.address || "Address not listed"}
                   {"\n"}
                   {s.plugs.join(" · ") || "Connectors unknown"}
                   {vehicle && !s.sample
                     ? "\n" + plugNote(vehicle.inlet, s.plugs)
                     : ""}
                 </Text>
+                <AccessDetails station={s} />
                 <View style={css.row}>
                   {!s.sample && (
                     <Button label="Directions ↗" on run={() => navigate(s)} />
@@ -799,6 +835,15 @@ const css = StyleSheet.create({
     borderRadius: 20,
     marginVertical: 14,
   },
+  access: {
+    backgroundColor: "#f4f6ee",
+    borderRadius: 12,
+    padding: 12,
+    gap: 5,
+    marginVertical: 5,
+  },
+  detail: { fontSize: 14, lineHeight: 20, color: ink },
+  label: { fontWeight: "700" },
   card: {
     backgroundColor: "white",
     borderRadius: 18,
