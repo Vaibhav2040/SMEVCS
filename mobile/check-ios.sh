@@ -42,7 +42,19 @@ if (spec.includes("ios: '13.4'")) {
   console.log("Temporary AsyncStorage iOS target updated to 15.1");
 }
 NODE
-./node_modules/.bin/expo run:ios --configuration Release --device "$udid" --no-bundler
+# Expo can try a dev-client URL even after installing the standalone
+# Release app. Only recover that specific post-install failure.
+if ./node_modules/.bin/expo run:ios --configuration Release --device "$udid" --no-bundler 2>&1 | tee "$work/expo.log"; then
+  :
+else
+  code=$?
+  if ! grep -Fq 'Build Succeeded' "$work/expo.log" ||
+     ! grep -Fq 'Installing on iPhone 17 - VoltPilot-Test' "$work/expo.log" ||
+     ! grep -F "simctl openurl $udid com.smevcs.voltpilot://expo-development-client/" "$work/expo.log" | grep -F 'exited with non-zero code: 115' >/dev/null; then
+    exit "$code"
+  fi
+  echo "Expo URL failed (115). Checking installation and launching by bundle ID."
+fi
 xcrun simctl get_app_container "$udid" com.smevcs.voltpilot app
 xcrun simctl launch --terminate-running-process "$udid" com.smevcs.voltpilot
 echo "Simulator launch accepted. Verify the screen and changed flows per docs/MANUAL.md before recording a pass."

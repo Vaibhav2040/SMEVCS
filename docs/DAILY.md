@@ -71,3 +71,16 @@ single-line podspec change on a copy, shell syntax and four synthetic
 device selection cases including rejection of unrelated devices.
 [Linux checks](evidence/20261220-ios-target.log) passed 21 tests, type
 checking and both exports. Mac rebuild and visible launch remain pending.
+
+## 2026-12-20 · VOL-13 native build succeeded, launch pending
+
+The supplied Mac log for 9dbe02f recorded a successful Release build
+(0 errors, 1 warning) and installation on iPhone 17 - VoltPilot-Test,
+iOS 26.5. Expo then attempted a development-client URL and simctl
+returned 115. No visible launch was established.
+
+The temporary build script now allows direct launch by bundle ID after
+that specific post-install error. From mobile/, bash test-ios-launch.sh
+passed seven simulated CLI cases, npm test passed 21/21 and npm run
+typecheck passed. npm run check:ios returned 2 on Linux. Check visible
+launch on Mac and repeat M1–M11. Keep the raw terminal log private.
