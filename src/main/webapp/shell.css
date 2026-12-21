@@ -1,0 +1,36 @@
+@import url("voltpilot/product.css");
+body{padding-bottom:50px;line-height:1.55}
+h1,h2,h3,p{margin:0 0 10px}h1,h2{letter-spacing:-.03em}h2{font-size:26px}
+a{color:#006951;text-underline-offset:4px;font-weight:600}
+.navbar,.chat-header,.logo-section,.slot-item,.chat-input,.info-row,.search-box,.message{display:flex;align-items:center;gap:12px}
+.navbar,.slot-item,.info-row{justify-content:space-between;flex-wrap:wrap}
+.navbar{padding:18px max(4vw,calc((100% - 1050px)/2));background:#102f37;color:white}
+.navbar h1,.logo-section h1{font-size:23px;margin:0}
+.navbar h1:before{content:'ϟ';background:var(--lime);color:var(--ink);padding:2px 10px;border-radius:10px;margin-right:9px}
+.navbar a{color:white;text-decoration:none;margin-right:15px}
+.content,.chat-container{margin:32px auto;padding:0 18px;max-width:1080px;overflow:auto}
+.back-btn,.links,.slot-info,.tags,.page-header,.form-group,.section-title,.chat-input,.chat-header,.quick-replies{display:block;margin:14px 0}
+.container,.card,.info-card,.chat-box,.slot-card,.search-section,.no-data,.no-results,.add-form,.slots-list,table{background:white;border:1px solid var(--line);padding:24px;border-radius:19px;box-shadow:0 8px 30px #15353406}
+.container,.card,.info-card,.chat-box,.search-section{max-width:620px;margin:22px auto}
+.container{width:min(92%,460px);margin:7vh auto 0}
+.UserRegister .container{max-width:760px;width:94%;margin-top:3vh}
+.container .card{padding:0;border:none;box-shadow:none}
+.logo-section{margin-bottom:25px}
+.logo-icon,.avatar,.bot-avatar{background:var(--lime);border-radius:12px;padding:9px;display:inline-block}
+.input-icon,.bg-animation,.grid-overlay,.floating-orbs{display:none}
+.subtitle,.label,.slot-city,.slot-info,.links,.no-data{color:#516870}
+.admin-badge,.slot-info,.section-title,.tag,.message-bubble,.status,.quick-reply{background:#edf6f3;padding:8px 12px;border-radius:10px;color:#195942}
+.form-grid,.top-section,.slots-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.slots-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.full,.section-title{grid-column:1/-1}
+label,.slot-name,.value,.section-title{font-weight:650;overflow-wrap:anywhere}
+input,select,textarea{width:100%;padding:12px;margin-top:5px;border:1px solid #c4d3d3;border-radius:10px;color:inherit;background:#f9fbfb;font:inherit;min-width:0}
+button,.book-btn,.search-btn{cursor:pointer;display:inline-block;font:inherit;text-decoration:none;font-weight:650;border:0;border-radius:11px;background:#10333a;color:white;padding:12px 17px}
+.btn,.btn-add{width:100%;margin-top:8px}.btn-delete{background:#ffeae4;color:#912c20}
+button:hover,.book-btn:hover,.search-btn:hover{background:#006b55;color:white}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+th,td,.slot-item,.info-row{padding:13px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:#476369;background:#f4f8f7}
+.chat-messages{height:40vh;overflow:auto}.message{margin:10px 0}.message.user{flex-direction:row-reverse}.user .message-bubble{background:var(--ink);color:white}
+.message-bubble{overflow-wrap:anywhere}.quick-reply{cursor:pointer;display:inline-block;margin:2px}.chat-input,.chat-header{display:flex}
+@media(max-width:660px){.form-grid,.top-section{display:block}.container,.card,.slot-card,.chat-box,.info-card,.add-form,.slots-list{padding:16px}.content{margin-top:15px}.slot-item,.search-box{flex-wrap:wrap}.slots-list{margin-top:12px}.navbar a{font-size:14px}.form-group{margin:10px 0}}

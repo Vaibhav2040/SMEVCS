@@ -1,0 +1,86 @@
+# VoltPilot daily journal
+
+Choose one driver problem per session. Define a measurable result before editing.
+Append a dated entry with the starting revision, decision and rationale, changed
+paths, tests and actual results, evidence links, unresolved risks and next action.
+Use Git history to identify the commit adding each entry. Keep earlier records.
+If blocked, document the blocker and the smallest check that would resolve it.
+
+## 2026-12-20
+
+**Goal** — Make the current implementation independently repeatable from
+724c1ba. Added scripts/evidence.sh, a [verification register](VERIFICATION.md)
+and [manual checklist](MANUAL.md) to separate build evidence from device use.
+
+**Result** — [Local run](evidence/20261220-724c1ba.log) passed the tariff and
+500 scenarios, Maven WAR, real MySQL and Tomcat flows, five mobile tests,
+TypeScript and both exports. No physical device evidence yet.
+
+**Next** — Test mobile AFDC failure handling with synthetic responses.
+Verify that an unavailable service cannot leave a previous state's results
+labeled as current. Collect M1–M6 when devices are available.
+
+## 2026-12-20 · VOL-2 station search
+
+Starting at 3592da6, Find retained old results while a new request loaded.
+The earlier failure handler already showed samples. We now clear results on
+edits and requests, pair the source label with its rows, and ignore late
+responses. After a 20-second timeout or unusable response, Retry AFDC
+reloads the requested state. A valid empty list stays empty.
+
+From mobile/ run npm test, npm run typecheck and npm run bundle.
+[Captured output](evidence/20261220-VOL-2.log) begins with UTC time,
+parent SHA, tested Git tree and Node version. All three commands exited 0.
+13 tests passed including eight new cases. Both Hermes bundles exported.
+Synthetic fixtures only. Live service and device behavior remain open.
+Next check M3 on each platform and verify a successful retry.
+
+## 2026-12-20 · Product and partner research
+
+At 01d4936, drafted the [PRD](PRD.md) and [Tesla research brief](PARTNER_RESEARCH.md).
+Kept charging eligibility distinct from plug fit after reviewing official guidance.
+Verified internal links and the worked estimate. No partner contact or device trial.
+Next review regional connector ambiguity alongside the vehicle profile.
+
+## 2026-12-20 · VOL-4 and VOL-56
+
+Starting from bacef28, added one local vehicle profile, capacity prefill
+and cautious connector notes. Generic CCS stays ambiguous. Bookmarks use
+a separate key. Power selection remains manual pending VOL-20.
+
+[Mobile evidence](evidence/20261220-vehicle.log) starts with UTC time,
+parent SHA, tested tree and Node version. From mobile/, npm test passed
+18/18, npm run typecheck and npm run bundle both exited 0. Restart tests
+used fresh Node processes and a file-backed adapter. Native AsyncStorage
+and device UI still need [M7–M9](MANUAL.md) on each platform.
+
+## 2026-12-20 · VOL-19 and VOL-20
+
+From 0fbff66 added an optional profile filter and AC/DC limits. The
+[run log](evidence/20261220-VOL-19-20.log) starts with UTC time, parent
+revision and tested tree. In mobile, npm test passed 21/21, npm run
+typecheck and npm run bundle passed. iOS Simulator BLOCKED on Linux
+(standalone npm run check:ios exit 2). Mac build, launch and M7–M11 pending.
+
+## 2026-12-20 · VOL-13 simulator build
+
+The Mac log for b33c43b reached bundling on iOS 26.5. Xcode 27.3 rejected
+RNCAsyncStorage_resources targeting iOS 13.4 (exit 65). Updated only the
+disposable install to use the Expo template minimum of 15.1. Verified the
+single-line podspec change on a copy, shell syntax and four synthetic
+device selection cases including rejection of unrelated devices.
+[Linux checks](evidence/20261220-ios-target.log) passed 21 tests, type
+checking and both exports. Mac rebuild and visible launch remain pending.
+
+## 2026-12-20 · VOL-13 native build succeeded, launch pending
+
+The supplied Mac log for 9dbe02f recorded a successful Release build
+(0 errors, 1 warning) and installation on iPhone 17 - VoltPilot-Test,
+iOS 26.5. Expo then attempted a development-client URL and simctl
+returned 115. No visible launch was established.
+
+The temporary build script now allows direct launch by bundle ID after
+that specific post-install error. From mobile/, bash test-ios-launch.sh
+passed seven simulated CLI cases, npm test passed 21/21 and npm run
+typecheck passed. npm run check:ios returned 2 on Linux. Check visible
+launch on Mac and repeat M1–M11. Keep the raw terminal log private.

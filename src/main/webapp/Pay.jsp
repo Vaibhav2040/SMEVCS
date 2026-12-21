@@ -11,111 +11,12 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>SMEVCS - Payment</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: Arial, sans-serif;
-            background: #f0f2f5;
-            min-height: 100vh;
-        }
-        .navbar {
-            background: linear-gradient(135deg, #1a1a2e, #0f3460);
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            color: white;
-        }
-        .navbar h1 { font-size: 22px; }
-        .navbar a {
-            color: white;
-            text-decoration: none;
-            background: rgba(255,255,255,0.2);
-            padding: 8px 15px;
-            border-radius: 20px;
-            margin-left: 10px;
-            font-size: 13px;
-        }
-        .content {
-            max-width: 500px;
-            margin: 50px auto;
-            padding: 0 20px;
-        }
-        .card {
-            background: white;
-            border-radius: 15px;
-            padding: 40px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-        }
-        .card h2 {
-            color: #0f3460;
-            margin-bottom: 5px;
-            font-size: 24px;
-        }
-        .card .subtitle {
-            color: #666;
-            margin-bottom: 30px;
-            font-size: 14px;
-        }
-        .slot-info {
-            background: #e8f4fd;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 25px;
-        }
-        .slot-info p {
-            color: #0f3460;
-            font-weight: bold;
-            font-size: 16px;
-        }
-        .slot-info span {
-            color: #666;
-            font-size: 13px;
-        }
-        .form-group { margin-bottom: 20px; }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            color: #333;
-            font-weight: bold;
-            font-size: 14px;
-        }
-        input, select {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-        input:focus, select:focus {
-            outline: none;
-            border-color: #0f3460;
-        }
-        .btn {
-            width: 100%;
-            padding: 15px;
-            background: #27ae60;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        .btn:hover { background: #219a52; }
-        .back-btn {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #0f3460;
-            text-decoration: none;
-            font-weight: bold;
-        }
-    </style>
-</head>
-<body>
+    <title>VoltPilot - Payment</title>
+    <link rel="stylesheet" href="shell.css">
+<meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body class="Pay">
     <div class="navbar">
-        <h1>⚡ SMEVCS</h1>
+        <h1>VoltPilot</h1>
         <div>
             <a href="UserHome.jsp">Home</a>
             <a href="LogoutController">Logout</a>

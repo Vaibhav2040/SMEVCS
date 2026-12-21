@@ -15,8 +15,7 @@ public class UserDao {
 
     public int registerUser(User user) {
         int status = 0;
-        try {
-            Connection con = DBConnection.getConnection();
+        try (Connection con = DBConnection.getConnection()) {
             PreparedStatement ps = con.prepareStatement(
                 "INSERT INTO users (name, address, mobile_no, email, password, vehicle_no, vehicle_name, vehicle_owner_name) VALUES (?,?,?,?,?,?,?,?)");
             ps.setString(1, user.getName());
@@ -36,8 +35,7 @@ public class UserDao {
 
     public User CheckUser(String email, String password) {
         User user = new User();
-        try {
-            Connection con = DBConnection.getConnection();
+        try (Connection con = DBConnection.getConnection()) {
             PreparedStatement ps = con.prepareStatement(
                 "SELECT * FROM users WHERE email=? AND password=?");
             ps.setString(1, email);
@@ -59,8 +57,7 @@ public class UserDao {
 
     public List<Slot> searchSlots(String city) {
         List<Slot> slots = new ArrayList<>();
-        try {
-            Connection con = DBConnection.getConnection();
+        try (Connection con = DBConnection.getConnection()) {
             PreparedStatement ps = con.prepareStatement(
                 "SELECT * FROM slots WHERE city=?");
             ps.setString(1, city);
@@ -84,8 +81,7 @@ public class UserDao {
 
     public int savePayment(Pay pay) {
         int status = 0;
-        try {
-            Connection con = DBConnection.getConnection();
+        try (Connection con = DBConnection.getConnection()) {
             PreparedStatement ps = con.prepareStatement(
                 "INSERT INTO payments (email, vehicle_no, slotname, amount, payment_date) VALUES (?,?,?,?,?)");
             ps.setString(1, pay.getEmail());
@@ -102,8 +98,7 @@ public class UserDao {
 
     public List<Pay> getPaymentHistory(String email) {
         List<Pay> payments = new ArrayList<>();
-        try {
-            Connection con = DBConnection.getConnection();
+        try (Connection con = DBConnection.getConnection()) {
             PreparedStatement ps = con.prepareStatement(
                 "SELECT * FROM payments WHERE email=?");
             ps.setString(1, email);

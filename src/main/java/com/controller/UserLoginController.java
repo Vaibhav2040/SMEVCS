@@ -22,7 +22,6 @@ public class UserLoginController extends HttpServlet {
 
         response.setContentType("text/html");
         PrintWriter out = response.getWriter();
-        HttpSession ss = request.getSession();
 
         String email = request.getParameter("email");
         String password = request.getParameter("password");
@@ -31,6 +30,11 @@ public class UserLoginController extends HttpServlet {
         User user = dao.CheckUser(email, password);
 
         if (user.getEmail() != null && !user.getEmail().equals("")) {
+            HttpSession previous = request.getSession(false);
+            if (previous != null) {
+                previous.invalidate();
+            }
+            HttpSession ss = request.getSession();
             ss.setAttribute("name", user.getName());
             ss.setAttribute("vehicleno", user.getVehicle_no());
             ss.setAttribute("email", user.getEmail());

@@ -1,0 +1,64 @@
+Mon Dec 21 00:02:19 UTC 2026
+bacef28aa96c0d61d5750290397d375c19c17202
+7772c1020fb74dbfe6e9d8de964df4253d25ec97
+v24.22.3
+
+> mobile@1.0.0 test
+> tsx --test driver.test.ts
+
+✔ charge time includes 10% losses and rounds up (1.956399ms)
+✔ rejects absent, inverted and impossible inputs (0.179219ms)
+✔ AFDC normalization and combined search (0.338759ms)
+✔ saved snapshots toggle by stable ID after serialization (0.162805ms)
+✔ directions use native handlers and exclude samples (0.121513ms)
+✔ timeout clears previous results, labels samples and recovers on retry (21.995951ms)
+✔ 429 clears previous results, labels samples and recovers on retry (0.466111ms)
+✔ malformed clears previous results, labels samples and recovers on retry (0.393602ms)
+✔ wrong state clears previous results, labels samples and recovers on retry (0.307222ms)
+✔ invalid rows clears previous results, labels samples and recovers on retry (0.364168ms)
+✔ network clears previous results, labels samples and recovers on retry (0.218458ms)
+✔ late response cannot replace a newer state (0.237206ms)
+✔ valid empty response stays empty (0.153631ms)
+✔ vehicle values accept local decimals and optional DC (0.300341ms)
+✔ vehicle validation rejects invalid fields and unspecified CCS variant (0.203175ms)
+✔ regional connectors never infer fit from ambiguous saved data (0.276306ms)
+✔ invalid persisted data and failed updates surface without hidden resets (0.799571ms)
+✔ profile edits and removal survive process restart with file-backed storage (949.396461ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1182.352303
+
+> mobile@1.0.0 typecheck
+> tsc --noEmit
+
+
+> mobile@1.0.0 bundle
+> expo export --platform ios --platform android --max-workers 2
+
+Starting Metro Bundler
+| (node:5968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:5969) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+iOS node_modules/expo/AppEntry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (587/587)
+Android node_modules/expo/AppEntry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (585/585)
+iOS Bundled 3822ms node_modules/expo/AppEntry.js (587 modules)
+Android Bundled 5484ms node_modules/expo/AppEntry.js (585 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/AppEntry-90cba2185d12bb71098570306fee1c93.hbc (1.76 MB)
+
+› android bundles (1):
+_expo/static/js/android/AppEntry-54635c1aa17648d53c62fc09db58049f.hbc (1.77 MB)
+
+› Files (1):
+metadata.json (250 B)
+
+Exported: dist
+2a7319b676a70dd250dde64ec070fd61d99f889cef2111a5f9e4854590c7b7d1  dist/_expo/static/js/android/AppEntry-54635c1aa17648d53c62fc09db58049f.hbc
+bdc765231fc1924b192413c5aacd7a5140e540540c58918fd535871b5ec88eda  dist/_expo/static/js/ios/AppEntry-90cba2185d12bb71098570306fee1c93.hbc

@@ -21,7 +21,6 @@ public class AdminLoginController extends HttpServlet {
 
         response.setContentType("text/html");
         PrintWriter out = response.getWriter();
-        HttpSession ss = request.getSession();
 
         String email = request.getParameter("email");
         String password = request.getParameter("password");
@@ -30,6 +29,11 @@ public class AdminLoginController extends HttpServlet {
         boolean status = dao.checkAdmin(email, password);
 
         if (status) {
+            HttpSession previous = request.getSession(false);
+            if (previous != null) {
+                previous.invalidate();
+            }
+            HttpSession ss = request.getSession();
             ss.setAttribute("admin", email);
             out.println("<script type=\"text/javascript\">");
             out.println("alert('Admin Login Successful')");
