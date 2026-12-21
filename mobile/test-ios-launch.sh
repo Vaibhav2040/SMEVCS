@@ -12,7 +12,7 @@ cat fixture
 exit "$expo_status"
 SH
 chmod +x node_modules/.bin/expo
-export udid=TEST work expo_status=1
+export bundle=com.smevcs.voltpilot udid=TEST work expo_status=1
 xcrun() {
   echo "$*" >> calls
   [[ "$2" != "$fail" ]]
@@ -46,3 +46,9 @@ expo_status=0
 : > fixture
 run_case pass
 echo '7 simulated release launch checks passed'
+# A successful fixture build must never relaunch the regular app.
+export bundle=com.smevcs.voltpilot.findtests
+: > calls
+bash -eu -o pipefail launch >/dev/null
+grep -Fxq "simctl launch --terminate-running-process TEST $bundle" calls
+echo "Fixture bundle launch check passed"

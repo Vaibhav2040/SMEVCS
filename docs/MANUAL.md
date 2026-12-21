@@ -89,3 +89,12 @@ the updated label on iOS after syncing the branch.
 ### VOL-13 · iOS Release 80c03cf · 20 December 2026 Eastern
 
 [Run log and simulator evidence](VOL-13-80c03cf/README.md) cover M1–M11. M1 and M3 passed with app-scoped simulated network loss and live AFDC recovery. Native Maps passed. Browser fallback was unavailable for testing.
+
+### VOL-43 · 21 December 2026 · iOS Find regression
+
+| ID | Action | Expected result |
+|---|---|---|
+| M12 | Load OH, edit to PA, fail the request and retry | Previous results and Directions disappear. Labeled samples have no navigation. Retry shows only PA. |
+| M13 | Time out IN and deliver its delayed result after returning to OH | No stale cards while loading or after the timeout. Only the new OH response remains. |
+
+[Fixture steps, initial alert, retest and screenshots](VOL-43/README.md). Both rows passed on VoltPilot-Test with mocked responses. Live AFDC checks are separate.

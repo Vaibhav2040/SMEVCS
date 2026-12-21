@@ -81,3 +81,20 @@ The simulator script rejects other device names even with an explicit ID.
 For SDK 54 it raises the AsyncStorage 2.2.0 iOS 13.4 podspec setting to
 15.1 in the disposable installation before Expo generates the native project.
 Recheck the workaround when updating Expo or AsyncStorage.
+
+## Find screen network tests on iOS
+
+With the dedicated phone booted, set VP_SIM_UDID to its exact ID, then run
+`npm run test:find:ios` from mobile. Requires Xcode 16 or newer, iOS 17+
+and the xcodeproj Ruby gem (also bundled by Homebrew CocoaPods). The runner
+disables parallel simulator clones. It prints the temporary folder containing
+Find.xcresult and exported screen attachments. Use
+`npm run test:find:ios -- --installed` only to rerun against the same fixture
+build after editing the Swift assertions.
+
+The disposable copy runs the real App with find-ui/entry.js replacing fetch.
+Its separate VoltPilotTest bundle has fictional listings and no live AFDC
+traffic. Do not navigate from those cards. The first PA request fails and
+the second succeeds. IN ignores abort and completes after the next OH result.
+Allow the normal 20-second timeout. Both tests relaunch the fixture to reset
+its state. The normal Release entry and storage are unchanged.

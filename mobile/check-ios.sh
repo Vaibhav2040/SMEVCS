@@ -28,6 +28,20 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 git ls-files -z --cached --others --exclude-standard -- . | tar -cf - --null -T - | tar -xf - -C "$work"
 cd "$work"
+bundle=com.smevcs.voltpilot
+if [[ "${1:-}" == --find-tests ]]; then
+  bundle=com.smevcs.voltpilot.findtests
+  node <<'NODE'
+const fs = require("node:fs");
+const app = require("./app.json");
+app.expo.ios.bundleIdentifier = "com.smevcs.voltpilot.findtests";
+app.expo.name = "VoltPilotTest";
+fs.writeFileSync("app.json", JSON.stringify(app));
+const pkg = require("./package.json");
+pkg.main = "find-ui/entry.js";
+fs.writeFileSync("package.json", JSON.stringify(pkg));
+NODE
+fi
 export CI=1 EXPO_NO_TELEMETRY=1
 npm ci --no-audit --no-fund
 # AsyncStorage 2.2.0 sets its resource bundle to iOS 13.4. Match the
@@ -50,11 +64,11 @@ else
   code=$?
   if ! grep -Fq 'Build Succeeded' "$work/expo.log" ||
      ! grep -Fq 'Installing on iPhone 17 - VoltPilot-Test' "$work/expo.log" ||
-     ! grep -F "simctl openurl $udid com.smevcs.voltpilot://expo-development-client/" "$work/expo.log" | grep -F 'exited with non-zero code: 115' >/dev/null; then
+     ! grep -F "simctl openurl $udid $bundle://expo-development-client/" "$work/expo.log" | grep -F 'exited with non-zero code: 115' >/dev/null; then
     exit "$code"
   fi
   echo "Expo URL failed (115). Checking installation and launching by bundle ID."
 fi
-xcrun simctl get_app_container "$udid" com.smevcs.voltpilot app
-xcrun simctl launch --terminate-running-process "$udid" com.smevcs.voltpilot
+xcrun simctl get_app_container "$udid" "$bundle" app
+xcrun simctl launch --terminate-running-process "$udid" "$bundle"
 echo "Simulator launch accepted. Verify the screen and changed flows per docs/MANUAL.md before recording a pass."

@@ -8,7 +8,8 @@
     "start": "expo start",
     "bundle": "expo export --platform ios --platform android --max-workers 2",
     "check:ios": "bash check-ios.sh",
-    "postbundle": "bash check-ios.sh || { code=$?; if [ \"$code\" != 2 ] || [ \"$(uname -s)\" = Darwin ]; then exit \"$code\"; fi; }"
+    "postbundle": "bash check-ios.sh || { code=$?; if [ \"$code\" != 2 ] || [ \"$(uname -s)\" = Darwin ]; then exit \"$code\"; fi; }",
+    "test:find:ios": "bash find-ui/run.sh"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.2.0",
