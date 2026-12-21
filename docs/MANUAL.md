@@ -73,3 +73,15 @@ The other three results and the AFDC retrieval time remain unverified.
 
 Separately, all 21 mobile tests passed with `npm test`, including the
 synthetic AFDC normalization and combined search test.
+
+### VOL-13 · Saved tab on iOS · 2026-12-20 Eastern
+
+At 7:31 the screenshot shows Church Square as the only saved station with
+no filters selected. The card offers Directions and Remove saved. This
+confirms the in-session AFDC save. M4 still needs the offline sample,
+restart, removal and second restart checks.
+
+The screenshot shows “1 matches”. The shared result count now uses
+“1 match”. Mobile tests passed 21/21 and TypeScript passed. The Linux
+simulator check exited 2 because macOS and Xcode are required. Verify
+the updated label on iOS after syncing the branch.

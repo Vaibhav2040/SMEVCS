@@ -504,7 +504,7 @@ function Driver() {
             </Text>
           )}
           <Text style={css.note}>
-            {rows.length} matches · No live availability
+            {rows.length} {rows.length === 1 ? "match" : "matches"} · No live availability
           </Text>
           <FlatList
             data={rows}
