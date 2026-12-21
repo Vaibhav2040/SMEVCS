@@ -55,7 +55,7 @@ vehicle limit is saved, enter verified effective power manually.
 
 Install full Xcode, an iOS runtime in Xcode Settings under Components
 (or Platforms), CocoaPods and Node 22. Open Xcode → Open Developer Tool →
-Simulator, or use the first command below. Boot one dedicated test iPhone.
+Simulator, or use the first command below. Boot the dedicated iPhone named `iPhone 17 - VoltPilot-Test`.
 Use a checkout of feature/voltpilot, starting at its repository root.
 
 ```sh
@@ -76,3 +76,8 @@ prerequisites. The Mac build path still needs first-run validation.
 For every build capture the device, runtime, revision, launch result and
 changed flows in [the manual record](../docs/MANUAL.md). Confirm the UI
 opens and responds. A process ID alone cannot establish that the UI works.
+
+The simulator script rejects other device names even with an explicit ID.
+For SDK 54 it raises the AsyncStorage 2.2.0 iOS 13.4 podspec setting to
+15.1 in the disposable installation before Expo generates the native project.
+Recheck the workaround when updating Expo or AsyncStorage.

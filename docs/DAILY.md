@@ -61,3 +61,13 @@ From 0fbff66 added an optional profile filter and AC/DC limits. The
 revision and tested tree. In mobile, npm test passed 21/21, npm run
 typecheck and npm run bundle passed. iOS Simulator BLOCKED on Linux
 (standalone npm run check:ios exit 2). Mac build, launch and M7–M11 pending.
+
+## 2026-12-20 · VOL-13 simulator build
+
+The Mac log for b33c43b reached bundling on iOS 26.5. Xcode 27.3 rejected
+RNCAsyncStorage_resources targeting iOS 13.4 (exit 65). Updated only the
+disposable install to use the Expo template minimum of 15.1. Verified the
+single-line podspec change on a copy, shell syntax and four synthetic
+device selection cases including rejection of unrelated devices.
+[Linux checks](evidence/20261220-ios-target.log) passed 21 tests, type
+checking and both exports. Mac rebuild and visible launch remain pending.

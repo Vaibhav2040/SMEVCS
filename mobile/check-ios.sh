@@ -17,12 +17,12 @@ udid=$(xcrun simctl list devices available -j | node -e '
 let devices = JSON.parse(require("fs").readFileSync(0,"utf8")).devices;
 let phones = Object.entries(devices).filter(([k])=>k.includes(".iOS-"))
   .flatMap(([runtime,list])=>list.map(d=>({...d,runtime})))
-  .filter(d=>d.name.includes("iPhone") && d.state==="Booted");
+  .filter(d=>d.name==="iPhone 17 - VoltPilot-Test" && d.state==="Booted");
 let selected = process.env.VP_SIM_UDID ? phones.find(d=>d.udid===process.env.VP_SIM_UDID)
   : phones.length===1 ? phones[0] : null;
 if(selected){ console.error(selected.name, selected.runtime); console.log(selected.udid); }
 ')
-[[ -n "$udid" ]] || blocked "Boot one iPhone simulator or select a booted phone with VP_SIM_UDID"
+[[ -n "$udid" ]] || blocked "Boot iPhone 17 - VoltPilot-Test and select its ID with VP_SIM_UDID"
 # Keep generated Xcode projects and dependencies out of the checkout.
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -30,6 +30,18 @@ git ls-files -z --cached --others --exclude-standard -- . | tar -cf - --null -T 
 cd "$work"
 export CI=1 EXPO_NO_TELEMETRY=1
 npm ci --no-audit --no-fund
+# AsyncStorage 2.2.0 sets its resource bundle to iOS 13.4. Match the
+# Expo SDK 54 / React Native 0.81 minimum before CocoaPods generates Pods.
+# Only modify the disposable npm install created above.
+node <<'NODE'
+const fs = require("node:fs");
+const file = "node_modules/@react-native-async-storage/async-storage/RNCAsyncStorage.podspec";
+const spec = fs.readFileSync(file, "utf8");
+if (spec.includes("ios: '13.4'")) {
+  fs.writeFileSync(file, spec.replace("ios: '13.4'", "ios: '15.1'"));
+  console.log("Temporary AsyncStorage iOS target updated to 15.1");
+}
+NODE
 ./node_modules/.bin/expo run:ios --configuration Release --device "$udid" --no-bundler
 xcrun simctl get_app_container "$udid" com.smevcs.voltpilot app
 xcrun simctl launch --terminate-running-process "$udid" com.smevcs.voltpilot

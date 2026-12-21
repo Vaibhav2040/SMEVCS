@@ -1,0 +1,64 @@
+
+> mobile@1.0.0 test
+> tsx --test driver.test.ts
+
+✔ charge time includes 10% losses and rounds up (1.943951ms)
+✔ rejects absent, inverted and impossible inputs (0.153386ms)
+✔ AFDC normalization and combined search (0.356072ms)
+✔ saved snapshots toggle by stable ID after serialization (0.160147ms)
+✔ directions use native handlers and exclude samples (0.115746ms)
+✔ timeout clears previous results, labels samples and recovers on retry (21.143491ms)
+✔ 429 clears previous results, labels samples and recovers on retry (0.536862ms)
+✔ malformed clears previous results, labels samples and recovers on retry (0.396547ms)
+✔ wrong state clears previous results, labels samples and recovers on retry (0.400954ms)
+✔ invalid rows clears previous results, labels samples and recovers on retry (0.226895ms)
+✔ network clears previous results, labels samples and recovers on retry (0.238112ms)
+✔ late response cannot replace a newer state (0.283805ms)
+✔ valid empty response stays empty (0.139363ms)
+✔ vehicle values accept local decimals and optional DC (0.395996ms)
+✔ vehicle validation rejects invalid fields and unspecified CCS variant (0.131492ms)
+✔ regional connectors never infer fit from ambiguous saved data (0.319804ms)
+✔ invalid persisted data and failed updates surface without hidden resets (0.810111ms)
+✔ profile edits and removal survive process restart with file-backed storage (948.68039ms)
+✔ profile filter excludes ambiguous, incompatible and adapter-only options (0.223249ms)
+✔ AC limit of 7.2 kW caps an 11 kW station at 417 minutes for 45 kWh (0.39253ms)
+✔ unknown power requires positive manual input without borrowing the AC limit (0.119702ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1294.037167
+
+> mobile@1.0.0 typecheck
+> tsc --noEmit
+
+
+> mobile@1.0.0 bundle
+> expo export --platform ios --platform android --max-workers 2
+
+Starting Metro Bundler
+Android Bundled 2687ms node_modules/expo/AppEntry.js (514 modules)
+iOS node_modules/expo/AppEntry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (587/587)
+iOS Bundled 4186ms node_modules/expo/AppEntry.js (587 modules)
+
+› android bundles (1):
+_expo/static/js/android/AppEntry-a752cf31a8bdaccc710a6eb38c8e34ea.hbc (1.77 MB)
+
+› ios bundles (1):
+_expo/static/js/ios/AppEntry-a8899092d66c3bd71c1e4db6da141e00.hbc (1.77 MB)
+
+› Files (1):
+metadata.json (250 B)
+
+Exported: dist
+
+> mobile@1.0.0 postbundle
+> bash check-ios.sh || { code=$?; if [ "$code" != 2 ] || [ "$(uname -s)" = Darwin ]; then exit "$code"; fi; }
+
+iOS Simulator check Mon Dec 21 00:19:56 UTC 2026
+b33c43b8ffe79f7680f4a139d5e3d5f294d8bc37
+ M check-ios.sh
+iOS Simulator BLOCKED — macOS and Xcode required on this Linux host
