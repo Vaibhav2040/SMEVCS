@@ -20,3 +20,11 @@ locations and notifications.
 | W2 | Compare registered synthetic profile to displayed data | Matching fields or a recorded mismatch with the affected field names |
 | W3 | Exercise web directory, simulator, preview and dashboards | Capture map attribution, filters, sample inputs, outputs and any rendering errors |
 | W4 | Search a synthetic local slot and inspect history in isolated development | Record differences between payment records and reservations. Never initiate real transactions. |
+
+## Vehicle profile follow-up · pending on both platforms
+
+| ID | Action | Expected evidence |
+|---|---|---|
+| M7 | Bookmark a sample. Save 75 kWh, AC 7.2 kW, blank DC, Type 1. Force quit and reopen. | EV retains fields and Charge time starts at 75 kWh. |
+| M8 | Try zero AC, then edit to 82 kWh, AC 11 kW, DC 150 kW, CCS2. Save and restart. | Invalid save blocked. Updated fields persist. Generic CCS on an AFDC listing stays uncertain. |
+| M9 | Cancel removal, then confirm removal and restart. | Cancellation retains the profile. Confirmed removal clears it and leaves the bookmark accessible. |

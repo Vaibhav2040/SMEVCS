@@ -41,3 +41,15 @@ At 01d4936, drafted the [PRD](PRD.md) and [Tesla research brief](PARTNER_RESEARC
 Kept charging eligibility distinct from plug fit after reviewing official guidance.
 Verified internal links and the worked estimate. No partner contact or device trial.
 Next review regional connector ambiguity alongside the vehicle profile.
+
+## 2026-12-20 · VOL-4 and VOL-56
+
+Starting from bacef28, added one local vehicle profile, capacity prefill
+and cautious connector notes. Generic CCS stays ambiguous. Bookmarks use
+a separate key. Power selection remains manual pending VOL-20.
+
+[Mobile evidence](evidence/20261220-vehicle.log) starts with UTC time,
+parent SHA, tested tree and Node version. From mobile/, npm test passed
+18/18, npm run typecheck and npm run bundle both exited 0. Restart tests
+used fresh Node processes and a file-backed adapter. Native AsyncStorage
+and device UI still need [M7–M9](MANUAL.md) on each platform.

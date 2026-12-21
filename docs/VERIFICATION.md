@@ -75,3 +75,7 @@ cover timeout, HTTP 429, malformed payloads, mismatched state, unusable rows,
 network failure, late responses and valid empty results. See the
 [13-test run and export hashes](evidence/20261220-VOL-2.log).
 Device checks M1–M6 remain pending.
+
+## Vehicle profile and regional inlets
+
+See [vehicle logic](../mobile/vehicle.ts), [18-test run](evidence/20261220-vehicle.log) and [pending native checks M7–M9](MANUAL.md). The process restart test uses a file adapter.

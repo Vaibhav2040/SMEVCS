@@ -33,3 +33,16 @@ Studio or Xcode and the Expo CLI (npx expo run:android or run:ios).
 - Charge time works offline. For 75 kWh from 20% to 80% at 7.2 kW,
   expect 45 kWh added in 6 h 57 min at 90% efficiency with no taper.
   Operator features stay in the web app.
+
+## EV profile
+
+Open EV and enter usable battery capacity in kWh and maximum AC input
+in kW. DC input is optional. Select the primary inlet from the vehicle
+manual or choose Unknown. Save before switching tabs. Edit and save again
+to update, or confirm Remove to clear only the profile. AsyncStorage uses
+voltpilot.vehicle.v1 independently of bookmarks. No VIN or account is needed.
+
+Charge time starts with the saved capacity. Set effective power manually
+using the lower applicable charger and vehicle limits. Station notes compare
+reported labels only. Generic CCS stays uncertain. A listed inlet cannot
+guarantee access, adapter compatibility or availability.
