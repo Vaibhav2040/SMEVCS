@@ -85,3 +85,7 @@ The screenshot shows “1 matches”. The shared result count now uses
 “1 match”. Mobile tests passed 21/21 and TypeScript passed. The Linux
 simulator check exited 2 because macOS and Xcode are required. Verify
 the updated label on iOS after syncing the branch.
+
+### VOL-13 · iOS Release 80c03cf · 20 December 2026 Eastern
+
+[Run log and simulator evidence](VOL-13-80c03cf/README.md) cover M1–M11. M1 and M3 passed with app-scoped simulated network loss and live AFDC recovery. Native Maps passed. Browser fallback was unavailable for testing.
