@@ -39,3 +39,18 @@ when unavailable. Repeat M7–M9 for profile changes.
 |---|---|---|
 | M10 | Save CCS1, load offline samples, tap My EV then DC fast and clear filters | J1772 is a possible AC fit. Generic CCS never establishes DC fit. Clearing restores the list. |
 | M11 | Save 75 kWh, AC 7.2 kW and blank DC. Enter 11 kW AC at 20–80%, then switch to DC | Vehicle limit 7.2 kW, 6 h 57 min. DC clears the input and accepts manual effective power. |
+
+## VOL-13 · First visible simulator launch · 20 December 2026 Eastern
+
+The user-provided screenshot shows Find selected, OH, “AFDC · OH · public
+stations” and “1937 matches · No live availability”. Baker Electric Building
+in Cleveland and Ohio Statehouse Parking Garage in Columbus both show J1772.
+The preceding Mac log identifies the iPhone 17 VoltPilot simulator on iOS
+26.5 and build 9dbe02f. The screenshot itself does not identify a revision.
+Only this observation is stored here. The original image remains in chat.
+
+**Launch observed. M2 partial.** The visible count is a snapshot. Retrieval
+time, directory accuracy and port occupancy were not verified. Search for
+Cleveland, combine CCS and DC fast, and check the filtered records and count.
+Save, directions, profile persistence and the automatic launch fallback in
+296479b still need separate verification.
