@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import Svg, { Circle, Path } from "react-native-svg";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { directions, estimate, matches, Station, toggle } from "./driver";
 
@@ -587,6 +588,12 @@ function Driver() {
   if (welcome === null)
     return <View style={{ flex: 1, backgroundColor: ink }} />;
   if (welcome) return <Welcome start={start} />;
+  function openTab(next: string) {
+    page(next);
+    search("");
+    select("");
+    filter(false);
+  }
   const rows = (tab === "Saved" ? saved : stations).filter(
     (s) =>
       matches(s, query, plug === "profile" ? "" : plug, fast) &&
@@ -597,30 +604,58 @@ function Driver() {
     <SafeAreaView
       style={{ flex: 1, backgroundColor: "#f4f6ee", paddingHorizontal: 18 }}
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Open welcome screen"
-        disabled={writing}
-        onPress={() => setWelcome(true)}
-        style={{ alignSelf: "flex-start" }}
-      >
-        <Text style={css.title}>
-          VoltPilot<Text style={{ color: "#cf551e" }}> /</Text>
-        </Text>
-      </Pressable>
+      <View style={css.header}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open welcome screen"
+          disabled={writing}
+          onPress={() => setWelcome(true)}
+          style={{ flexShrink: 1 }}
+        >
+          <Text style={css.title}>
+            VoltPilot<Text style={{ color: "#cf551e" }}> /</Text>
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Profile"
+          accessibilityState={{
+            selected: tab === "Profile",
+            disabled: writing,
+          }}
+          disabled={writing}
+          onPress={() => openTab("Profile")}
+          style={({ pressed }) => [
+            css.profileTarget,
+            (pressed || writing) && { opacity: 0.6 },
+          ]}
+        >
+          <View
+            style={[css.avatar, tab === "Profile" && { backgroundColor: ink }]}
+          >
+            <Svg
+              width={22}
+              height={22}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke={tab === "Profile" ? "#bdffac" : ink}
+              strokeWidth={2}
+              strokeLinecap="round"
+            >
+              <Circle cx={12} cy={8} r={4} />
+              <Path d="M4 20c0-3.5 3.6-5.5 8-5.5s8 2 8 5.5" />
+            </Svg>
+          </View>
+        </Pressable>
+      </View>
       <View style={css.row}>
-        {["Find", "Saved", "Charge time", "Profile"].map((t) => (
+        {["Find", "Saved", "Charge time"].map((t) => (
           <Button
             key={t}
             label={t}
             disabled={writing || (ready === "loading" && t === "Charge time")}
             on={tab === t}
-            run={() => {
-              page(t);
-              search("");
-              select("");
-              filter(false);
-            }}
+            run={() => openTab(t)}
           />
         ))}
       </View>
@@ -827,6 +862,25 @@ export default function App() {
   );
 }
 const css = StyleSheet.create({
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  profileTarget: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#dceade",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   title: { fontSize: 32, fontWeight: "800", color: ink, marginVertical: 7 },
   tag: {
     fontWeight: "800",

@@ -135,3 +135,7 @@ Use synthetic details. Preserve existing user records. Only remove records creat
 - M21 passed. Relaunch skipped Welcome. Tapping the wordmark reopened it and [EV setup](VOL-15/vehicle.png) opened the Vehicle form.
 - M22 passed. At 21:27 Eastern, [guest access](VOL-15/guest.png) returned 1,938 public OH listings without a permission or account prompt. This count does not indicate live availability.
 - All 28 mobile tests, TypeScript, launch simulations, tariff and 500 seeded scenarios passed. Updated fixture UI tests compiled separately. The live Release test above ran on iOS only. Android was not tested.
+
+### M23 · Profile shortcut · 21 December 2026 Eastern
+
+On iPhone 17 - VoltPilot-Test, iOS 26.5, Xcode 27.3, VoltPilot 1.0.0 Release (8ce1f52 plus this header change), [Find launched with the circular Profile shortcut](profile-header.png). XCTest verified a top-right position above the tabs, at least 44 × 44 points of tap area, selected state, access to Vehicle and Driver, and reopening from Saved, Charge time and Find. Passed. All 28 mobile tests and TypeScript passed. Android untested.

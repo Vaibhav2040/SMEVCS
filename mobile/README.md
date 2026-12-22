@@ -54,7 +54,8 @@ Fictional samples omit the AFDC detail block.
 
 ## Driver and vehicle profile
 
-Find, Saved and Charge time work without a profile or account. Open Profile →
+Find, Saved and Charge time work without a profile or account. Tap the circular
+Profile button at the top right beside the VoltPilot wordmark. Open Profile →
 Driver to optionally save a name, email, phone or home city. Enter the city
 manually. VoltPilot does not request location or send these fields to AFDC
 or Maps. Save edits before switching sections. Clear individual fields and
