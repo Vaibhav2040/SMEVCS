@@ -139,3 +139,22 @@ Use synthetic details. Preserve existing user records. Only remove records creat
 ### M23 · Profile shortcut · 21 December 2026 Eastern
 
 On iPhone 17 - VoltPilot-Test, iOS 26.5, Xcode 27.3, VoltPilot 1.0.0 Release (8ce1f52 plus this header change), [Find launched with the circular Profile shortcut](profile-header.png). XCTest verified a top-right position above the tabs, at least 44 × 44 points of tap area, selected state, access to Vehicle and Driver, and reopening from Saved, Charge time and Find. Passed. All 28 mobile tests and TypeScript passed. Android untested.
+
+### VOL-3 · Mobile station map and driver navigation
+
+| ID | Action | Expected result |
+|---|---|---|
+| M24 | Open Plug guide and station notices. Deny Near me. Switch between Home and Map and filter samples to CCS. | Manual search still works. Only River Walk matches. Sample directions stay unavailable. |
+| M25 | Load OH, use simulated Cleveland coordinates and tap Near me. Open Map, Fit all and List. | Straight-line miles on public cards, grouped pins when zoomed out and a matching list. No automatic navigation. |
+| M26 | Inspect a pin, filter a network and open Saved, Calculator and Profile. | Pin opens station details. Network choice narrows the cards. Bookmark, charge and profile screens stay reachable. |
+
+#### 2026-12-21 · VOL-3 verification
+
+Release 1.0.0 on iPhone 17 – VoltPilot-Test, iOS 26.5, from a3fd0aa plus VOL-3 changes. Temporary XCUITest checks exercised the installed app.
+
+- M24 passed. Opened the [plug guide](VOL-3/guide.png) and notices. With [location denied](VOL-3/denied.png), the [three sample pins](VOL-3/map.png) narrowed to [one CCS pin](VOL-3/filtered.png). List showed River Walk without directions.
+- M25 passed. With simulated Cleveland coordinates (41.4993, -81.6944), the Ohio AFDC directory returned 1,938 stations. The [nearby map](VOL-3/nearby.png) grouped pins and [Terminal Tower](VOL-3/distance.png) showed 0.1 straight-line miles. Fit all and List worked. Counts reflect the test snapshot. No live occupancy was tested.
+- M26 passed. Tapping the [River Walk pin](VOL-3/details.png) opened its card. CHARGELAB showed eight matches in both the [list](VOL-3/network.png) and [map](VOL-3/networkmap.png). Saved showed Church Square. Calculator and Profile opened.
+- Run each location case separately. A combined run without permission setup failed both location assertions when the system prompt interrupted the first case and the second inherited denial. Revoke location for the demo case. Grant location and set simulated coordinates for the public case. Clear simulation and reset the app permission afterward.
+- Passed 31 mobile tests, TypeScript, seven launch checks, the tariff example and 500 seeded scheduler scenarios. Android fallback was not device-tested.
+- Both location cases passed again with separate setup. Simulated location was cleared and VoltPilot location permission reset.

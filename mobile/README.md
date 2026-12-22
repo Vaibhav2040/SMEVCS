@@ -23,8 +23,8 @@ Studio or Xcode and the Expo CLI (npx expo run:android or run:ios).
   Set up my EV (opens Profile → Vehicle) and Explore demo (offline).
   No account or GPS permission is required. The local voltpilot.welcome.v1
   flag skips this introduction on later launches. Tap the VoltPilot wordmark
-  to reopen it. Choosing a path resets Find to Ohio with no filters.
-- Returning to the app starts Find with three fictional Ohio samples. Enter a US state abbreviation
+  to reopen it. Choosing a path resets Home to Ohio with no filters.
+- Returning to the app starts Home with three fictional Ohio samples. Enter a US state abbreviation
   and tap Load AFDC to request the public electric station directory from
   NLR using the rate-limited DEMO_KEY. Failed requests show labeled samples.
   No location permission or private key is needed. Search by name, address,
@@ -35,13 +35,34 @@ Studio or Xcode and the Expo CLI (npx expo run:android or run:ios).
   AsyncStorage until removed or app data is cleared. They can become stale.
   Directions sends coordinates to Apple Maps or Android navigation with a
   Google Maps web fallback. Fictional samples cannot launch directions.
-- Charge time works offline. For 75 kWh from 20% to 80% at 7.2 kW,
+- Calculator works offline. For 75 kWh from 20% to 80% at 7.2 kW,
   expect 45 kWh added in 6 h 57 min at 90% efficiency with no taper.
   Operator features stay in the web app.
 
+## Home and Map
+
+The bottom bar opens Home, Map, Saved and Calculator. The bell summarizes
+directory status and access reminders. It does not subscribe to notifications.
+Use Plug guide to read about connector and speed filters. Swipe the chip row
+sideways to reach additional filters. Choose Network to filter public listings.
+
+On iOS the Map tab uses Apple Maps. Tap a numbered group to zoom or a bolt
+to inspect station cards. Rust pins represent samples and green pins represent
+public listings. Fit all restores the results area. List returns to Home with
+the same search and filters. Map tiles require network access and the map
+provider may receive viewport information. Android uses the list fallback
+until a map provider is configured.
+
+Near me requests foreground location on demand. It uses a single position
+in memory for approximate straight-line miles and nearest-first ordering
+of public listings in the loaded directory. No automatic state lookup,
+background tracking or location storage. Tap Clear location or relaunch to
+forget the reference point. Denying access leaves manual search and the
+list available. A different state must be loaded explicitly.
+
 ## Station access
 
-Find and newly saved public listings show the network, published hours,
+Home and newly saved public listings show the network, published hours,
 restrictions and last confirmation date. Read the full hours text for
 exceptions such as customer-only access. “None reported” means the source
 did not flag a restriction. “Unknown” means the flag and notes are missing.
@@ -49,15 +70,15 @@ Verify access with the operator before leaving. Hours and confirmation dates
 do not establish that a charger is open, working or available.
 
 Saved stations are snapshots. For older bookmarks without details, search
-again in Find. Saving a new station keeps the fields available offline.
+again in Home. Saving a new station keeps the fields available offline.
 Fictional samples omit the AFDC detail block.
 
 ## Driver and vehicle profile
 
-Find, Saved and Charge time work without a profile or account. Tap the circular
+Home, Map, Saved and Calculator work without a profile or account. Tap the circular
 Profile button at the top right beside the VoltPilot wordmark. Open Profile →
 Driver to optionally save a name, email, phone or home city. Enter the city
-manually. VoltPilot does not request location or send these fields to AFDC
+manually. Editing the profile does not request location or send these fields to AFDC
 or Maps. Save edits before switching sections. Clear individual fields and
 save, or use Clear driver details to remove the entire entry.
 
@@ -73,12 +94,12 @@ bookmarks use voltpilot.saved.v1. Clearing either profile section leaves
 the other section and saved stations intact. AsyncStorage is local,
 unencrypted storage. Use synthetic details for testing. No VIN or account is needed.
 
-In Find or Saved, tap My EV to show possible inlet matches. Tap Clear EV
+In Home, Map or Saved, tap My EV to show possible inlet matches. Tap Clear EV
 filter or choose another connector to override it. Ambiguous CCS and
 adapter-only options do not qualify. AC matches alone cannot qualify
 for the DC fast filter. Verify access and actual port power with the operator.
 
-Charge time starts with the saved capacity. Select AC or DC and enter
+Calculator starts with the saved capacity. Select AC or DC and enter
 the charger rating. The app applies the lower known limit. When no
 vehicle limit is saved, enter verified effective power manually.
 

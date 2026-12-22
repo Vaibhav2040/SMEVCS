@@ -39,6 +39,9 @@ import {
   chargingPower,
 } from "./vehicle";
 
+import { Icon, Navigation, Networks, StationMap } from "./Explore";
+import { miles, point, Point } from "./geography";
+import * as Location from "expo-location";
 import Welcome, { Start } from "./Welcome";
 
 const welcomeKey = "voltpilot.welcome.v1";
@@ -481,7 +484,7 @@ function AccessDetails({ station }: { station: Station }) {
   if (!info) {
     return (
       <Text style={css.note}>
-        Access details unavailable in this saved copy. Check Find for a newer
+        Access details unavailable in this saved copy. Check Home for a newer
         listing.
       </Text>
     );
@@ -530,7 +533,35 @@ function Driver() {
   }
   useEffect(restore, []);
   const [section, setSection] = useState("Vehicle");
-  const [tab, page] = useState("Find");
+  const [network, setNetwork] = useState("");
+  const [origin, setOrigin] = useState<Point | null>(null);
+  const [locating, setLocating] = useState(false);
+  async function nearby() {
+    if (origin) {
+      setOrigin(null);
+      return;
+    }
+    setLocating(true);
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert(
+          "Location is off",
+          "Search by city or ZIP instead. Home and Map still work.",
+        );
+        return;
+      }
+      const { coords } = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      setOrigin({ latitude: coords.latitude, longitude: coords.longitude });
+    } catch {
+      Alert.alert("Location unavailable", "Search by city or ZIP instead.");
+    } finally {
+      setLocating(false);
+    }
+  }
+  const [tab, page] = useState("Home");
   const [state, region] = useState("OH");
   const [directory] = useState(() => createDirectory());
   const [{ stations, source, phase }, show] = useState(offline);
@@ -573,13 +604,14 @@ function Driver() {
   }
   function start(mode: Start) {
     directory.cancel();
+    setNetwork("");
     search("");
     select("");
     filter(false);
     region("OH");
     show(offline);
     setSection("Vehicle");
-    page(mode === "vehicle" ? "Profile" : "Find");
+    page(mode === "vehicle" ? "Profile" : "Home");
     setWelcome(false);
     // A failed preference write must never prevent guest access.
     AsyncStorage.setItem(welcomeKey, "seen").catch(() => {});
@@ -588,18 +620,56 @@ function Driver() {
   if (welcome === null)
     return <View style={{ flex: 1, backgroundColor: ink }} />;
   if (welcome) return <Welcome start={start} />;
+  const browsing = tab === "Home" || tab === "Map";
   function openTab(next: string) {
     page(next);
+    if (browsing && (next === "Home" || next === "Map")) return;
+    setNetwork("");
     search("");
     select("");
     filter(false);
   }
-  const rows = (tab === "Saved" ? saved : stations).filter(
+  const listings = tab === "Saved" ? saved : stations;
+  const rows = listings.filter(
     (s) =>
+      (!network || network === s.access?.network) &&
       matches(s, query, plug === "profile" ? "" : plug, fast) &&
       (plug !== "profile" ||
         (vehicle && profileMatch(vehicle.inlet, s.plugs, fast))),
   );
+  function card(s: Station) {
+    return (
+      <View style={css.card}>
+        <Text style={[css.tag, { color: "#a13b0e" }]}>
+          {s.sample ? "OFFLINE SAMPLE" : "AFDC"}
+          {s.fast ? "  /  DC FAST" : ""}
+        </Text>
+        <Text style={[css.title, { fontSize: 20 }]}>{s.name}</Text>
+        {origin && !s.sample && (
+          <Text style={{ color: ink, fontWeight: "700" }}>
+            {miles(origin, point(s)).toFixed(1)} mi · straight line
+          </Text>
+        )}
+        <Text style={css.note}>
+          {s.address || "Address not listed"}
+          {"\n"}
+          {s.plugs.join(" · ") || "Connectors unknown"}
+          {vehicle && !s.sample ? "\n" + plugNote(vehicle.inlet, s.plugs) : ""}
+        </Text>
+        <AccessDetails station={s} />
+        <View style={css.row}>
+          {!s.sample && (
+            <Button label="Directions ↗" on run={() => navigate(s)} />
+          )}
+          <Button
+            label={saved.some((x) => x.id === s.id) ? "Remove saved" : "Save"}
+            disabled={locked}
+            run={() => bookmark(s)}
+          />
+        </View>
+      </View>
+    );
+  }
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: "#f4f6ee", paddingHorizontal: 18 }}
@@ -616,241 +686,306 @@ function Driver() {
             VoltPilot<Text style={{ color: "#cf551e" }}> /</Text>
           </Text>
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Profile"
-          accessibilityState={{
-            selected: tab === "Profile",
-            disabled: writing,
-          }}
-          disabled={writing}
-          onPress={() => openTab("Profile")}
-          style={({ pressed }) => [
-            css.profileTarget,
-            (pressed || writing) && { opacity: 0.6 },
-          ]}
-        >
-          <View
-            style={[css.avatar, tab === "Profile" && { backgroundColor: ink }]}
+        <View style={{ flexDirection: "row" }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Station notices"
+            style={css.profileTarget}
+            onPress={() =>
+              Alert.alert(
+                "Station notices",
+                source +
+                  "\n\n" +
+                  (phase === "failed" ? "Retry AFDC to reconnect. " : "") +
+                  "Demo stations are fictional. Saved details can change. Verify access before traveling. No live availability.",
+              )
+            }
           >
-            <Svg
-              width={22}
-              height={22}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke={tab === "Profile" ? "#bdffac" : ink}
-              strokeWidth={2}
-              strokeLinecap="round"
+            <Icon name="Notices" />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Profile"
+            accessibilityState={{
+              selected: tab === "Profile",
+              disabled: writing,
+            }}
+            disabled={writing}
+            onPress={() => openTab("Profile")}
+            style={({ pressed }) => [
+              css.profileTarget,
+              (pressed || writing) && { opacity: 0.6 },
+            ]}
+          >
+            <View
+              style={[
+                css.avatar,
+                tab === "Profile" && { backgroundColor: ink },
+              ]}
             >
-              <Circle cx={12} cy={8} r={4} />
-              <Path d="M4 20c0-3.5 3.6-5.5 8-5.5s8 2 8 5.5" />
-            </Svg>
-          </View>
-        </Pressable>
-      </View>
-      <View style={css.row}>
-        {["Find", "Saved", "Charge time"].map((t) => (
-          <Button
-            key={t}
-            label={t}
-            disabled={writing || (ready === "loading" && t === "Charge time")}
-            on={tab === t}
-            run={() => openTab(t)}
-          />
-        ))}
-      </View>
-      {tab === "Profile" && (
-        <View style={css.row}>
-          {["Vehicle", "Driver"].map((name) => (
-            <Button
-              key={name}
-              label={name}
-              on={section === name}
-              disabled={writing}
-              run={() => setSection(name)}
-            />
-          ))}
-        </View>
-      )}
-      {tab === "Profile" && section === "Driver" ? (
-        <DriverEditor busy={writing} lock={lockVehicle} />
-      ) : tab === "Profile" ? (
-        ready === "ready" ? (
-          <VehicleEditor
-            vehicle={vehicle}
-            changed={changeVehicle}
-            busy={writing}
-            lock={lockVehicle}
-          />
-        ) : ready === "loading" ? (
-          <Text>Loading vehicle…</Text>
-        ) : (
-          <View>
-            <Text style={css.note}>
-              Unable to read saved vehicle. You can still search and calculate
-              manually.
-            </Text>
-            <Button label="Retry" run={restore} />
-            <Button
-              label="Reset vehicle"
-              run={() =>
-                Alert.alert(
-                  "Clear saved vehicle?",
-                  "This removes only the vehicle. Driver details and bookmarks stay saved.",
-                  [
-                    { text: "Cancel" },
-                    {
-                      text: "Reset",
-                      style: "destructive",
-                      onPress: async () => {
-                        try {
-                          await vehicles.write(null);
-                          restore();
-                        } catch {
-                          Alert.alert("Unable to reset vehicle");
-                        }
-                      },
-                    },
-                  ],
-                )
-              }
-            />
-          </View>
-        )
-      ) : tab === "Charge time" ? (
-        <Calculator vehicle={vehicle} />
-      ) : (
-        <>
-          {tab === "Find" && (
-            <View style={css.row}>
-              <TextInput
-                style={[css.field, { flex: 1 }]}
-                accessibilityLabel="US state code"
-                placeholder="State"
-                maxLength={2}
-                autoCapitalize="characters"
-                editable={!busy}
-                value={state}
-                onChangeText={(value) => {
-                  region(value);
-                  directory.cancel();
-                  show({
-                    stations: [],
-                    source: "Load AFDC to search this state",
-                    phase: "idle",
-                  });
-                }}
-              />
-              <Button
-                label={
-                  busy
-                    ? "Loading…"
-                    : phase === "failed"
-                      ? "Retry AFDC"
-                      : "Load AFDC"
-                }
-                run={load}
-                on
-                disabled={busy}
-              />
-              <Button
-                label="Samples"
-                disabled={busy}
-                run={() => {
-                  directory.cancel();
-                  show(offline);
-                }}
-              />
+              <Svg
+                width={22}
+                height={22}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke={tab === "Profile" ? "#bdffac" : ink}
+                strokeWidth={2}
+                strokeLinecap="round"
+              >
+                <Circle cx={12} cy={8} r={4} />
+                <Path d="M4 20c0-3.5 3.6-5.5 8-5.5s8 2 8 5.5" />
+              </Svg>
             </View>
-          )}
-          <Text style={css.note}>
-            {tab === "Saved"
-              ? "Saved on this device · Details may change"
-              : source}
-          </Text>
-          <TextInput
-            style={css.field}
-            accessibilityLabel="Search stations"
-            placeholder="Station, city or ZIP"
-            value={query}
-            onChangeText={search}
-          />
+          </Pressable>
+        </View>
+      </View>
+      <View style={{ flex: 1 }}>
+        {tab === "Profile" && (
           <View style={css.row}>
-            {vehicle && vehicle.inlet !== "Unknown" && (
+            {["Vehicle", "Driver"].map((name) => (
               <Button
-                label={
-                  plug === "profile"
-                    ? "Clear EV filter"
-                    : "My EV · " + vehicle.inlet
-                }
-                on={plug === "profile"}
-                run={() => select(plug === "profile" ? "" : "profile")}
-              />
-            )}
-            {["CCS", "J1772", "NACS", "CHADEMO"].map((p) => (
-              <Button
-                key={p}
-                label={p}
-                on={plug === p}
-                run={() => select(plug === p ? "" : p)}
+                key={name}
+                label={name}
+                on={section === name}
+                disabled={writing}
+                run={() => setSection(name)}
               />
             ))}
-            <Button label="DC fast" on={fast} run={() => filter(!fast)} />
           </View>
-          {plug === "profile" && (
-            <Text style={css.note}>
-              Possible {vehicle?.inlet} fits only. Adapters excluded. Verify
-              plug, speed and access with the operator.
-            </Text>
-          )}
-          <Text style={css.note}>
-            {rows.length} {rows.length === 1 ? "match" : "matches"} · No live
-            availability
-          </Text>
-          <FlatList
-            data={rows}
-            keyboardShouldPersistTaps="handled"
-            keyExtractor={(s) => s.id}
-            ListEmptyComponent={
+        )}
+        {tab === "Profile" && section === "Driver" ? (
+          <DriverEditor busy={writing} lock={lockVehicle} />
+        ) : tab === "Profile" ? (
+          ready === "ready" ? (
+            <VehicleEditor
+              vehicle={vehicle}
+              changed={changeVehicle}
+              busy={writing}
+              lock={lockVehicle}
+            />
+          ) : ready === "loading" ? (
+            <Text>Loading vehicle…</Text>
+          ) : (
+            <View>
               <Text style={css.note}>
-                {tab === "Find" && busy
-                  ? "Searching…"
-                  : "No stations here. Try Find or clear filters."}
+                Unable to read saved vehicle. You can still search and calculate
+                manually.
               </Text>
-            }
-            renderItem={({ item: s }) => (
-              <View style={css.card}>
-                <Text style={[css.tag, { color: "#a13b0e" }]}>
-                  {s.sample ? "OFFLINE SAMPLE" : "AFDC"}
-                  {s.fast ? "  /  DC FAST" : ""}
-                </Text>
-                <Text style={[css.title, { fontSize: 20 }]}>{s.name}</Text>
-                <Text style={css.note}>
-                  {s.address || "Address not listed"}
-                  {"\n"}
-                  {s.plugs.join(" · ") || "Connectors unknown"}
-                  {vehicle && !s.sample
-                    ? "\n" + plugNote(vehicle.inlet, s.plugs)
-                    : ""}
-                </Text>
-                <AccessDetails station={s} />
-                <View style={css.row}>
-                  {!s.sample && (
-                    <Button label="Directions ↗" on run={() => navigate(s)} />
-                  )}
-                  <Button
-                    label={
-                      saved.some((x) => x.id === s.id) ? "Remove saved" : "Save"
-                    }
-                    disabled={locked}
-                    run={() => bookmark(s)}
-                  />
-                </View>
+              <Button label="Retry" run={restore} />
+              <Button
+                label="Reset vehicle"
+                run={() =>
+                  Alert.alert(
+                    "Clear saved vehicle?",
+                    "This removes only the vehicle. Driver details and bookmarks stay saved.",
+                    [
+                      { text: "Cancel" },
+                      {
+                        text: "Reset",
+                        style: "destructive",
+                        onPress: async () => {
+                          try {
+                            await vehicles.write(null);
+                            restore();
+                          } catch {
+                            Alert.alert("Unable to reset vehicle");
+                          }
+                        },
+                      },
+                    ],
+                  )
+                }
+              />
+            </View>
+          )
+        ) : tab === "Calculator" ? (
+          <Calculator vehicle={vehicle} />
+        ) : (
+          <>
+            {browsing && (
+              <View style={css.row}>
+                <TextInput
+                  style={[css.field, { flex: 1 }]}
+                  accessibilityLabel="US state code"
+                  placeholder="State"
+                  maxLength={2}
+                  autoCapitalize="characters"
+                  editable={!busy}
+                  value={state}
+                  onChangeText={(value) => {
+                    setNetwork("");
+                    region(value);
+                    directory.cancel();
+                    show({
+                      stations: [],
+                      source: "Load AFDC to search this state",
+                      phase: "idle",
+                    });
+                  }}
+                />
+                <Button
+                  label={
+                    busy
+                      ? "Loading…"
+                      : phase === "failed"
+                        ? "Retry AFDC"
+                        : "Load AFDC"
+                  }
+                  run={load}
+                  on
+                  disabled={busy}
+                />
+                <Button
+                  label="Samples"
+                  disabled={busy}
+                  run={() => {
+                    directory.cancel();
+                    setNetwork("");
+                    show(offline);
+                  }}
+                />
               </View>
             )}
-          />
-        </>
-      )}
+            <Text style={css.note}>
+              {tab === "Saved"
+                ? "Saved on this device · Details may change"
+                : source}
+            </Text>
+            <TextInput
+              style={css.field}
+              accessibilityLabel="Search stations"
+              placeholder="Station, city or ZIP"
+              autoCorrect={false}
+              clearButtonMode="while-editing"
+              value={query}
+              onChangeText={search}
+            />
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <Text style={{ color: ink, fontWeight: "700" }}>
+                Station filters
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() =>
+                  Alert.alert(
+                    "Which plug fits?",
+                    "J1772 · A common plug for slower AC charging.\n\nCCS · A fast-charging plug. Check which version your car uses.\n\nNACS · The plug used by Tesla and some other EVs. Check station access.\n\nCHAdeMO · A fast-charging plug used by some older EVs.\n\nDC fast · Shows stations with fast charging, regardless of plug.\n\nNot sure? Leave filters off or choose your inlet in Profile. Tap a selected filter to clear it.",
+                  )
+                }
+                style={{ minHeight: 44, justifyContent: "center" }}
+              >
+                <Text
+                  style={{
+                    color: "#206451",
+                    fontWeight: "700",
+                    textDecorationLine: "underline",
+                  }}
+                >
+                  Plug guide
+                </Text>
+              </Pressable>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={true}
+              keyboardShouldPersistTaps="handled"
+              style={{ flexGrow: 0, flexShrink: 0 }}
+              contentContainerStyle={css.row}
+            >
+              <Button
+                label={
+                  locating ? "Locating…" : origin ? "Clear location" : "Near me"
+                }
+                disabled={locating}
+                on={!!origin}
+                run={nearby}
+              />
+              <Networks rows={listings} value={network} change={setNetwork} />
+              {vehicle && vehicle.inlet !== "Unknown" && (
+                <Button
+                  label={
+                    plug === "profile"
+                      ? "Clear EV filter"
+                      : "My EV · " + vehicle.inlet
+                  }
+                  on={plug === "profile"}
+                  run={() => select(plug === "profile" ? "" : "profile")}
+                />
+              )}
+              {["CCS", "J1772", "NACS", "CHADEMO"].map((p) => (
+                <Button
+                  key={p}
+                  label={p}
+                  on={plug === p}
+                  run={() => select(plug === p ? "" : p)}
+                />
+              ))}
+              <Button label="DC fast" on={fast} run={() => filter(!fast)} />
+            </ScrollView>
+            {plug === "profile" && (
+              <Text style={css.note}>
+                Possible {vehicle?.inlet} fits only. Adapters excluded. Verify
+                plug, speed and access with the operator.
+              </Text>
+            )}
+            <Text style={css.note}>
+              {rows.length} {rows.length === 1 ? "match" : "matches"} · No live
+              availability
+            </Text>
+            {tab === "Map" && Platform.OS !== "ios" && (
+              <Text style={css.note}>
+                Map unavailable here. Showing the same stations in a list.
+              </Text>
+            )}
+            {tab === "Map" && Platform.OS === "ios" ? (
+              <StationMap
+                key={JSON.stringify([
+                  query,
+                  plug,
+                  fast,
+                  network,
+                  phase,
+                  !!origin,
+                  vehicle?.inlet,
+                ])}
+                rows={rows}
+                origin={origin}
+                list={() => page("Home")}
+                detail={card}
+              />
+            ) : (
+              <FlatList
+                data={
+                  origin
+                    ? [...rows].sort(
+                        (a, b) =>
+                          (a.sample ? Infinity : miles(origin, point(a))) -
+                          (b.sample ? Infinity : miles(origin, point(b))),
+                      )
+                    : rows
+                }
+                keyboardShouldPersistTaps="handled"
+                keyExtractor={(s) => s.id}
+                ListEmptyComponent={
+                  <Text style={css.note}>
+                    {browsing && busy
+                      ? "Searching…"
+                      : "No stations here. Try Home or clear filters."}
+                  </Text>
+                }
+                renderItem={({ item }) => card(item)}
+              />
+            )}
+          </>
+        )}
+      </View>
+      <Navigation tab={tab} go={openTab} disabled={writing} />
     </SafeAreaView>
   );
 }

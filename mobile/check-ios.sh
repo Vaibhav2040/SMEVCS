@@ -59,6 +59,9 @@ if (spec.includes("ios: '13.4'")) {
 const svgFile = "node_modules/react-native-svg/RNSVG.podspec";
 const svg = fs.readFileSync(svgFile, "utf8");
 fs.writeFileSync(svgFile, svg.replace(':ios => "12.4"', ':ios => "15.1"'));
+const mapsFile = "node_modules/react-native-maps/react-native-maps.podspec";
+const maps = fs.readFileSync(mapsFile, "utf8");
+fs.writeFileSync(mapsFile, maps.replace(':ios, "11.0"', ':ios, "15.1"'));
 NODE
 # Expo can try a dev-client URL even after installing the standalone
 # Release app. Only recover that specific post-install failure.

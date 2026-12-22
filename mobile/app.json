@@ -4,7 +4,21 @@
     "slug": "voltpilot-driver",
     "version": "1.0.0",
     "userInterfaceStyle": "light",
-    "ios": { "bundleIdentifier": "com.smevcs.voltpilot" },
-    "android": { "package": "com.smevcs.voltpilot" }
+    "ios": {
+      "bundleIdentifier": "com.smevcs.voltpilot"
+    },
+    "android": {
+      "package": "com.smevcs.voltpilot"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Show straight-line distances to stations when you tap Near me.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false
+        }
+      ]
+    ]
   }
 }

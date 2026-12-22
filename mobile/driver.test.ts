@@ -498,3 +498,32 @@ test("access detail fallback survives missing group labels and a false restricti
     assert.equal(row.access?.restrictions, note);
   }
 });
+
+import { clusters, fit, miles, point } from "./geography";
+
+test("map pins preserve list matches, including co-located stations", () => {
+  const filtered = samples.filter((s) => matches(s, "", "J1772", false));
+  const projected = clusters(filtered, fit(filtered)).flat();
+  assert.deepEqual(projected.map((s) => s.id).sort(), ["demo1", "demo2"]);
+  const duplicate = { ...samples[0], id: "another" };
+  const rows = [samples[0], duplicate];
+  assert.deepEqual(clusters(rows, fit(rows)), [rows]);
+  assert.deepEqual(clusters([], fit([])), []);
+});
+
+test("panning filters the viewport and clustering bounds a large directory", () => {
+  assert.deepEqual(clusters(samples, fit([samples[1]])), [[samples[1]]]);
+  const rows = Array.from({ length: 5000 }, (_, i) => ({
+    ...samples[1], id: String(i), lat: 40 + i / 5000, lon: -81 + (i % 100) / 100,
+  }));
+  const pins = clusters(rows, fit(rows));
+  assert.ok(pins.length <= 90);
+  assert.equal(new Set(pins.flat().map((s) => s.id)).size, rows.length);
+});
+
+test("straight-line distances use miles and handle the date line", () => {
+  const a = point(samples[0]);
+  assert.equal(miles(a, a), 0);
+  assert.equal(miles(a, point(samples[1])), miles(point(samples[1]), a));
+  assert.equal(Math.round(miles({latitude:0,longitude:179.5}, {latitude:0,longitude:-179.5})),69);
+});
