@@ -19,7 +19,12 @@ Studio or Xcode and the Expo CLI (npx expo run:android or run:ios).
 
 ## Driver walkthrough
 
-- Find starts with three fictional Ohio samples. Enter a US state abbreviation
+- First launch offers Continue as guest (loads Ohio public AFDC listings),
+  Set up my EV (opens Profile → Vehicle) and Explore demo (offline).
+  No account or GPS permission is required. The local voltpilot.welcome.v1
+  flag skips this introduction on later launches. Tap the VoltPilot wordmark
+  to reopen it. Choosing a path resets Find to Ohio with no filters.
+- Returning to the app starts Find with three fictional Ohio samples. Enter a US state abbreviation
   and tap Load AFDC to request the public electric station directory from
   NLR using the rate-limited DEMO_KEY. Failed requests show labeled samples.
   No location permission or private key is needed. Search by name, address,
@@ -105,7 +110,9 @@ opens and responds. A process ID alone cannot establish that the UI works.
 The simulator script rejects other device names even with an explicit ID.
 For SDK 54 it raises the AsyncStorage 2.2.0 iOS 13.4 podspec setting to
 15.1 in the disposable installation before Expo generates the native project.
-Recheck the workaround when updating Expo or AsyncStorage.
+The simulator build also raises the SVG filter resource
+target from 12.4 to 15.1 for Xcode 27. Recheck both workarounds when
+upgrading Expo, AsyncStorage or react-native-svg.
 
 ## Find screen network tests on iOS
 
@@ -121,5 +128,5 @@ The disposable copy runs the real App with find-ui/entry.js replacing fetch.
 Its separate VoltPilotTest bundle has fictional listings and no live AFDC
 traffic. Do not navigate from those cards. The first PA request fails and
 the second succeeds. IN ignores abort and completes after the next OH result.
-Allow the normal 20-second timeout. Both tests relaunch the fixture to reset
+Allow the normal 20-second timeout. The tests relaunch the fixture to reset
 its state. The normal Release entry and storage are unchanged.

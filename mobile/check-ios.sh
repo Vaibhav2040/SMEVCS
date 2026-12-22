@@ -55,6 +55,10 @@ if (spec.includes("ios: '13.4'")) {
   fs.writeFileSync(file, spec.replace("ios: '13.4'", "ios: '15.1'"));
   console.log("Temporary AsyncStorage iOS target updated to 15.1");
 }
+// SDK 54's SVG filter resources also predate Xcode 27's minimum.
+const svgFile = "node_modules/react-native-svg/RNSVG.podspec";
+const svg = fs.readFileSync(svgFile, "utf8");
+fs.writeFileSync(svgFile, svg.replace(':ios => "12.4"', ':ios => "15.1"'));
 NODE
 # Expo can try a dev-client URL even after installing the standalone
 # Release app. Only recover that specific post-install failure.

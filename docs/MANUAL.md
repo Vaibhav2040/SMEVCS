@@ -120,3 +120,18 @@ Use synthetic details. Preserve existing user records. Only remove records creat
 | M19 | Open a legacy bookmark. Save a different public station, restart and check Saved before reloading AFDC. Remove only the new test bookmark. | Older records stay usable with a missing-details notice. The new snapshot retains access details. Samples have no AFDC metadata. |
 
 [Live Ohio checks, initial search issues and retest screenshots](VOL-16/README.md) · M18 and M19 passed on VoltPilot-Test, iOS 26.5. Android pending.
+
+### VOL-15 · Mobile welcome
+
+| ID | Action | Expected result |
+|---|---|---|
+| M20 | On first launch, try Explore demo. Save a fictional station, open Saved and filter for it. | Three labeled fictional stations in Find. The saved sample keeps its badge and has no Directions. Remove only the new sample. |
+| M21 | Relaunch and tap the VoltPilot wordmark. Choose Set up my EV. | Relaunch goes directly to Find. The wordmark reopens Welcome and EV setup goes to Profile → Vehicle. Existing bookmarks remain. |
+| M22 | Reopen Welcome and choose Continue as guest. | Public OH listings load with an AFDC source label or a clearly labeled offline fallback. No location prompt or sign-in. |
+
+21 December 2026 Eastern · iPhone 17 - VoltPilot-Test · iOS 26.5 · Xcode 27.3 · VoltPilot 1.0.0 Release from 70e7a12 plus this commit. The first build failed with Xcode 65 because RNSVGFilters targeted iOS 12.4. Retest passed after adjusting the temporary SVG podspec to 15.1. The installed app [opened Welcome](VOL-15/launch.png). The temporary Release XCTest passed in 52.386 seconds.
+
+- M20 passed. [Demo](VOL-15/demo.png) showed three fictional listings. [Saved River Walk](VOL-15/sample.png) kept the sample badge with no Directions. Removed the temporary bookmark. Church Square remained the only saved listing.
+- M21 passed. Relaunch skipped Welcome. Tapping the wordmark reopened it and [EV setup](VOL-15/vehicle.png) opened the Vehicle form.
+- M22 passed. At 21:27 Eastern, [guest access](VOL-15/guest.png) returned 1,938 public OH listings without a permission or account prompt. This count does not indicate live availability.
+- All 28 mobile tests, TypeScript, launch simulations, tariff and 500 seeded scenarios passed. Updated fixture UI tests compiled separately. The live Release test above ran on iOS only. Android was not tested.

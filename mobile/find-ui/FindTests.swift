@@ -43,10 +43,35 @@ import XCTest
         XCTAssertFalse(app.buttons[directions].exists)
     }
 
-    func testFailureAndRetry() {
+    func launchFind() {
+        app.launch()
+        let demo = app.buttons["Explore demo"]
+        if demo.waitForExistence(timeout: 5) { demo.tap() }
+        XCTAssertTrue(app.buttons["Load AFDC"].waitForExistence(timeout: 12))
+    }
+
+    func testWelcomeChoices() {
         continueAfterFailure = false
+        launchFind()
+        let welcome = app.buttons["Open welcome screen"]
+        welcome.tap()
+        app.buttons["Set up my EV"].tap()
+        XCTAssertTrue(app.staticTexts["MY VEHICLE"].waitForExistence(timeout: 5))
+        welcome.tap()
+        app.buttons["Explore demo"].tap()
+        XCTAssertTrue(app.staticTexts["River Walk"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons[directions].exists)
+        welcome.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Continue as guest")).firstMatch.tap()
+        listing("OH", "Ohio First")
         app.launch()
         XCTAssertTrue(app.buttons["Load AFDC"].waitForExistence(timeout: 12))
+        XCTAssertFalse(app.buttons["Explore demo"].exists)
+    }
+
+    func testFailureAndRetry() {
+        continueAfterFailure = false
+        launchFind()
         app.buttons["Load AFDC"].tap()
         listing("OH", "Ohio First")
         capture("initial")
@@ -65,8 +90,7 @@ import XCTest
 
     func testLateResponseAfterTimeout() {
         continueAfterFailure = false
-        app.launch()
-        XCTAssertTrue(app.buttons["Load AFDC"].waitForExistence(timeout: 12))
+        launchFind()
         app.buttons["Load AFDC"].tap()
         listing("OH", "Ohio First")
         selectState("IN")

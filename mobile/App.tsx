@@ -38,6 +38,9 @@ import {
   chargingPower,
 } from "./vehicle";
 
+import Welcome, { Start } from "./Welcome";
+
+const welcomeKey = "voltpilot.welcome.v1";
 const key = "voltpilot.saved.v1";
 const ink = "#103f39";
 function Button({
@@ -505,6 +508,12 @@ function AccessDetails({ station }: { station: Station }) {
 }
 
 function Driver() {
+  const [welcome, setWelcome] = useState<boolean | null>(null);
+  useEffect(() => {
+    AsyncStorage.getItem(welcomeKey)
+      .then((value) => setWelcome(value !== "seen"))
+      .catch(() => setWelcome(true));
+  }, []);
   const [vehicle, changeVehicle] = useState<Vehicle | null>(null);
   const [writing, lockVehicle] = useState(false);
   const [ready, setReady] = useState<"loading" | "error" | "ready">("loading");
@@ -561,6 +570,23 @@ function Driver() {
       return Alert.alert("Enter a two-letter US state code");
     await directory.load(code, show);
   }
+  function start(mode: Start) {
+    directory.cancel();
+    search("");
+    select("");
+    filter(false);
+    region("OH");
+    show(offline);
+    setSection("Vehicle");
+    page(mode === "vehicle" ? "Profile" : "Find");
+    setWelcome(false);
+    // A failed preference write must never prevent guest access.
+    AsyncStorage.setItem(welcomeKey, "seen").catch(() => {});
+    if (mode === "guest") void directory.load("OH", show);
+  }
+  if (welcome === null)
+    return <View style={{ flex: 1, backgroundColor: ink }} />;
+  if (welcome) return <Welcome start={start} />;
   const rows = (tab === "Saved" ? saved : stations).filter(
     (s) =>
       matches(s, query, plug === "profile" ? "" : plug, fast) &&
@@ -571,9 +597,17 @@ function Driver() {
     <SafeAreaView
       style={{ flex: 1, backgroundColor: "#f4f6ee", paddingHorizontal: 18 }}
     >
-      <Text style={css.title}>
-        VoltPilot<Text style={{ color: "#cf551e" }}> /</Text>
-      </Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Open welcome screen"
+        disabled={writing}
+        onPress={() => setWelcome(true)}
+        style={{ alignSelf: "flex-start" }}
+      >
+        <Text style={css.title}>
+          VoltPilot<Text style={{ color: "#cf551e" }}> /</Text>
+        </Text>
+      </Pressable>
       <View style={css.row}>
         {["Find", "Saved", "Charge time", "Profile"].map((t) => (
           <Button
