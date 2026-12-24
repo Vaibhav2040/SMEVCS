@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import {
   Alert,
   FlatList,
+  Keyboard,
+  KeyboardAvoidingView,
   ScrollView,
   Linking,
   Platform,
@@ -560,6 +562,7 @@ function Driver() {
       );
   }, []);
   async function bookmark(s: Station) {
+    Keyboard.dismiss();
     lock(true);
     const next = toggle(saved, s);
     try {
@@ -572,6 +575,7 @@ function Driver() {
     }
   }
   async function load() {
+    Keyboard.dismiss();
     const code = state.trim().toUpperCase();
     if (!/^[A-Z]{2}$/.test(code))
       return Alert.alert("Enter a two-letter US state code");
@@ -599,6 +603,7 @@ function Driver() {
   if (welcome) return <Welcome start={start} />;
   const browsing = tab === "Home" || tab === "Map";
   function openTab(next: string) {
+    Keyboard.dismiss();
     if (next !== tab) clear();
     setSavedMap(false);
     page(next);
@@ -839,6 +844,8 @@ function Driver() {
               style={css.field}
               accessibilityLabel="Search stations"
               placeholder="Station, city or ZIP"
+              returnKeyType="search"
+              submitBehavior="blurAndSubmit"
               autoCorrect={false}
               clearButtonMode="while-editing"
               value={query}
@@ -883,7 +890,7 @@ function Driver() {
               contentContainerStyle={css.row}
             >
               {tab === "Saved" && Platform.OS === "ios" && !savedMap && (
-                <Button label="Saved map" run={() => setSavedMap(true)} />
+                <Button label="Saved map" run={() => { Keyboard.dismiss(); setSavedMap(true); }} />
               )}
               {(waiting || origin || filtered.some(eligible)) && (
                 <Button
@@ -947,7 +954,9 @@ function Driver() {
               />
             ) : (
               <FlatList
+                key={tab}
                 data={rows}
+                keyboardDismissMode="on-drag"
                 keyboardShouldPersistTaps="handled"
                 keyExtractor={(s) => s.id}
                 ListEmptyComponent={
@@ -963,7 +972,9 @@ function Driver() {
           </>
         )}
       </View>
-      <Navigation tab={tab} go={openTab} disabled={writing} />
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <Navigation tab={tab} go={openTab} disabled={writing} />
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

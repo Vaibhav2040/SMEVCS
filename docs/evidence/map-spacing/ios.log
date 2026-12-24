@@ -1,0 +1,13 @@
+Test Case '-[FindChecks.ReleaseTests testKeyboardNavigation]' passed (17.479 seconds).
+Location still visible at 60s
+Location still visible at 120s
+Location still visible at 180s
+Location still visible at 240s
+Location still visible at 295s
+Location cleared after 299.36971841666673s from first observed distance
+Test Case '-[FindChecks.ReleaseTests testLocationExpiry]' passed (313.285 seconds).
+Test Case '-[FindChecks.ReleaseTests testMapAndSaved]' passed (36.164 seconds).
+Test Case '-[FindChecks.ReleaseTests testNearMe]' passed (35.491 seconds).
+** TEST SUCCEEDED **
+Test Case '-[FindChecks.DeniedTests testDeniedStillSearches]' passed (12.565 seconds).
+** TEST SUCCEEDED **

@@ -24,8 +24,18 @@ if(selected){ console.error(selected.name, selected.runtime); console.log(select
 ')
 [[ -n "$udid" ]] || blocked "Boot iPhone 17 - VoltPilot-Test and select its ID with VP_SIM_UDID"
 # Keep generated Xcode projects and dependencies out of the checkout.
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+# Use one physical project path for the Expo and Xcode entry-file cache
+# keys. macOS can spell the system temp directory as /var or /private/var.
+mkdir -p .expo
+work=$(mktemp -d "$(pwd -P)/.expo/voltpilot-ios.XXXXXXXX")
+cleanup() {
+  # Expo summarizes the warning count but omits some native diagnostics.
+  if [[ -f "$work/.expo/xcodebuild.log" ]]; then
+    grep -E '^warning: (Run script build phase|Eager bundle)' "$work/.expo/xcodebuild.log" || true
+  fi
+  rm -rf "$work"
+}
+trap cleanup EXIT
 git ls-files -z --cached --others --exclude-standard -- . | tar -cf - --null -T - | tar -xf - -C "$work"
 cd "$work"
 bundle=com.smevcs.voltpilot

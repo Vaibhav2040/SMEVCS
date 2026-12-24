@@ -1,0 +1,25 @@
+Diagnostic build before path normalization
+iOS Simulator check Thu Dec 24 01:50:32 UTC 2026
+Xcode 27.3
+Build version 27C47
+iPhone 17 - VoltPilot-Test com.apple.CoreSimulator.SimRuntime.iOS-26-5
+› Build Succeeded
+› 0 error(s), and 1 warning(s)
+Simulator launch accepted. Verify the screen and changed flows per docs/MANUAL.md before recording a pass.
+warning: Eager bundle does not match new options, bundling again.
+warning: Run script build phase '[CP-User] [Hermes] Replace Hermes for the right configuration, if needed' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'hermes-engine' from project 'Pods')
+Expo warning array: ["    Eager bundle does not match new options, bundling again."]
+Changed option: entryFile
+Eager: /private/var/…/node_modules/expo/AppEntry.js
+Requested: /var/…/node_modules/expo/AppEntry.js
+Resolved paths equal: yes
+
+Final build using the project-local staging path
+iOS Simulator check Thu Dec 24 02:01:06 UTC 2026
+Xcode 27.3
+Build version 27C47
+iPhone 17 - VoltPilot-Test com.apple.CoreSimulator.SimRuntime.iOS-26-5
+› Build Succeeded
+› 0 error(s), and 0 warning(s)
+Simulator launch accepted. Verify the screen and changed flows per docs/MANUAL.md before recording a pass.
+warning: Run script build phase '[CP-User] [Hermes] Replace Hermes for the right configuration, if needed' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'hermes-engine' from project 'Pods')

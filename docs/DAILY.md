@@ -239,3 +239,19 @@ tests, typecheck, 10 ML tests, scheduler, exports, browser checks, iOS
 Release, six UI cases and screenshots. The filtered sample produced one
 matching pin and card. Next check crowded native group labels, Android
 list behavior and the five-minute timeout on a device.
+
+## 2026-12-24 UTC · Map readability and location expiry
+
+Starting at 9018090, the goal was to separate neighboring cluster labels
+and let a driver open Saved with the search keyboard visible. Updated
+mobile/geography.ts, Explore.tsx and App.tsx, added clustering tests and
+expanded find-ui/ReleaseTests.swift. Moved the map controls below the map
+after a zoomed screenshot showed a hidden group. Updated check-ios.sh
+to avoid duplicate Expo bundling and surface native script warnings.
+
+[Results and limitations](evidence/map-spacing/README.md) include 42
+mobile tests, typecheck, scheduler scenarios, both exports, the Release
+build and five simulator checks. The final expiry observation was
+299.37 seconds from detection. The Expo summary is clean. The Hermes pod
+still runs its configuration script on every build. Next check different
+screen sizes and boundary regions when additional devices are authorized.

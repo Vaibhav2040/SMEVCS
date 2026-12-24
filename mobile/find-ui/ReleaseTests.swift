@@ -92,5 +92,62 @@ import XCTest
         XCTAssertTrue(app.buttons["Near me"].waitForExistence(timeout: 5))
         sleep(2)
         capture("public-map")
+        let map = app.maps.firstMatch
+        XCTAssertTrue(map.exists)
+        for label in ["List", "Fit all"] {
+            let button = app.buttons[label]
+            XCTAssertTrue(button.isHittable)
+            XCTAssertFalse(map.frame.intersects(button.frame))
+        }
+        map.pinch(withScale: 2.5, velocity: 2)
+        sleep(2)
+        capture("zoomed")
+        tap("Fit all")
+        XCTAssertTrue(app.buttons["List"].isHittable)
+    }
+
+    func testKeyboardNavigation() {
+        demo()
+        let field = app.textFields["Search stations"]
+        field.tap()
+        field.typeText("Columbus OH")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["Saved"].isHittable)
+        capture("keyboard-open")
+        tap("Saved")
+        XCTAssertTrue(app.buttons["Saved map"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["Saved"].isSelected)
+        tap("Home")
+        XCTAssertTrue(app.staticTexts["3 matches · No live availability"].waitForExistence(timeout: 4))
+        capture("keyboard-dismissed")
+    }
+
+    func testLocationExpiry() {
+        demo()
+        tap("Load AFDC")
+        tap("Near me", timeout: 25)
+        let distance = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "mi · straight line")).firstMatch
+        XCTAssertTrue(distance.waitForExistence(timeout: 18))
+        let start = ProcessInfo.processInfo.systemUptime
+        capture("expiry-start")
+        // Observe the production timeout without changing the clock or app state.
+        for target in [60, 120, 180, 240, 295] {
+            let delay = Double(target) - (ProcessInfo.processInfo.systemUptime - start)
+            if delay > 0 { Thread.sleep(forTimeInterval: delay) }
+            XCTAssertEqual(app.state, .runningForeground)
+            XCTAssertTrue(distance.exists)
+            XCTAssertTrue(app.buttons["Clear location"].exists)
+            print("Location still visible at \(target)s")
+        }
+        capture("expiry-before")
+        XCTAssertTrue(distance.waitForNonExistence(timeout: 12))
+        let elapsed = ProcessInfo.processInfo.systemUptime - start
+        print("Location cleared after \(elapsed)s from first observed distance")
+        XCTAssertEqual(app.state, .runningForeground)
+        XCTAssertTrue(app.buttons["Near me"].exists)
+        XCTAssertTrue(app.staticTexts["AFDC · OH · public stations"].exists)
+        XCTAssertFalse(app.buttons["Clear location"].exists)
+        capture("expiry-after")
     }
 }

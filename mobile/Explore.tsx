@@ -11,7 +11,7 @@ import {
 import Svg, { Path } from "react-native-svg";
 import MapView, { Marker } from "react-native-maps";
 import type { Station } from "./driver";
-import { clusters, fit, point } from "./geography";
+import { center, clusters, fit, pinSize } from "./geography";
 
 const ink = "#103f39";
 const icons = {
@@ -177,7 +177,8 @@ export function StationMap({
   const ref = useRef<MapView>(null);
   const [view, move] = useState(() => fit(rows));
   const [selection, pick] = useState<Station[]>([]);
-  const groups = clusters(rows, view);
+  const [size, resize] = useState({ width: 0, height: 0 });
+  const groups = clusters(rows, view, size);
   const available = Platform.OS === "ios" && rows.length > 0;
   return (
     <View style={{ flex: 1, gap: 6 }}>
@@ -193,6 +194,9 @@ export function StationMap({
           <MapView
             ref={ref}
             style={StyleSheet.absoluteFill}
+            onLayout={({ nativeEvent: { layout } }) =>
+              resize({ width: layout.width, height: layout.height })
+            }
             initialRegion={view}
             onRegionChangeComplete={move}
             onPress={(e) => {
@@ -204,11 +208,12 @@ export function StationMap({
           >
             {groups.map((group) => {
               const s = group[0],
-                multi = group.length > 1;
+                multi = group.length > 1,
+                coordinate = center(group);
               return (
                 <Marker
                   key={s.id + "-" + group.length}
-                  coordinate={point(s)}
+                  coordinate={coordinate}
                   accessibilityLabel={
                     multi ? group.length + " stations" : s.name
                   }
@@ -216,7 +221,7 @@ export function StationMap({
                     pick(group);
                     if (multi && view.latitudeDelta > 0.005)
                       ref.current?.animateToRegion({
-                        ...point(s),
+                        ...coordinate,
                         latitudeDelta: view.latitudeDelta / 3,
                         longitudeDelta: view.longitudeDelta / 3,
                       });
@@ -235,7 +240,7 @@ export function StationMap({
                     ]}
                   >
                     {multi ? (
-                      <Text style={{ fontWeight: "800", color: "white" }}>
+                      <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontWeight: "800", color: "white" }}>
                         {group.length}
                       </Text>
                     ) : (
@@ -253,29 +258,34 @@ export function StationMap({
               : "No matching stations. Check the search or filters."}
           </Text>
         )}
-        <View style={{ position: "absolute", top: 10, right: 10, gap: 6 }}>
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Text style={{ flex: 1, color: ink }}>
+          {groups.length
+            ? "Tap a pin for details or a number to zoom."
+            : "Use List to browse stations."}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          style={css.control}
+          onPress={list}
+        >
+          <Text style={css.text}>List</Text>
+        </Pressable>
+        {available && (
           <Pressable
             accessibilityRole="button"
             style={css.control}
-            onPress={list}
+            onPress={() => {
+              pick([]);
+              ref.current?.animateToRegion(fit(rows));
+            }}
           >
-            <Text style={css.text}>List</Text>
+            <Text style={css.text}>Fit all</Text>
           </Pressable>
-          {available && (
-            <Pressable
-              accessibilityRole="button"
-              style={css.control}
-              onPress={() => {
-                pick([]);
-                ref.current?.animateToRegion(fit(rows));
-              }}
-            >
-              <Text style={css.text}>Fit all</Text>
-            </Pressable>
-          )}
-        </View>
+        )}
       </View>
-      {selection.length > 0 ? (
+      {selection.length > 0 && (
         <FlatList
           key={selection[0].id}
           style={{ maxHeight: "45%" }}
@@ -284,12 +294,6 @@ export function StationMap({
           keyExtractor={(s) => s.id}
           renderItem={({ item }) => <View>{detail(item)}</View>}
         />
-      ) : (
-        <Text style={{ color: ink, marginBottom: 6 }}>
-          {groups.length
-            ? "Tap a pin for details or a number to zoom."
-            : "Use List to browse matching stations."}
-        </Text>
       )}
     </View>
   );
@@ -315,12 +319,12 @@ const css = StyleSheet.create({
   text: { color: ink, fontSize: 15, fontWeight: "600" },
   option: { paddingVertical: 14, borderBottomWidth: 1, borderColor: "#e5eee5" },
   pin: {
-    minWidth: 34,
-    height: 34,
-    borderRadius: 17,
+    width: pinSize,
+    height: pinSize,
+    borderRadius: pinSize / 2,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 5,
+    paddingHorizontal: 2,
     borderWidth: 2,
     borderColor: "white",
   },

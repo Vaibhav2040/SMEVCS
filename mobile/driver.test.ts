@@ -504,7 +504,7 @@ test("access detail fallback survives missing group labels and a false restricti
   }
 });
 
-import { clusters, fit, miles as nativeMiles, point } from "./geography";
+import { center, clusters, fit, miles as nativeMiles, pinSpacing, point } from "./geography";
 
 test("map pins preserve list matches, including co-located stations", () => {
   const filtered = samples.filter((s) => matches(s, "", "J1772", false));
@@ -631,4 +631,39 @@ test("a late fix after cancel cannot restore distance sorting", async () => {
   c.abort();
   finish(zero);
   assert.equal(await pending, null);
+});
+
+test("adjacent old grid cells merge across a boundary and separate on zoom", () => {
+  const view = { latitude: 40, longitude: -82, latitudeDelta: 8, longitudeDelta: 8 };
+  const pair = [-82.02, -81.98].map((lon, i) => ({
+    ...samples[i], lat: 40, lon,
+  }));
+  const size = { width: 360, height: 375 };
+  const grouped = clusters(pair, view, size);
+  assert.equal(grouped.length, 1);
+  assert.deepEqual(center(grouped[0]), { latitude: 40, longitude: -82 });
+  assert.equal(clusters(pair, { ...view, longitudeDelta: 0.2 }, size).length, 2);
+  assert.deepEqual(clusters(pair, view, { ...size, width: 0 }), []);
+});
+
+test("dense projected groups stay separated after centroid shifts and resizes", () => {
+  const view = { latitude: 40, longitude: -82, latitudeDelta: 5, longitudeDelta: 6 };
+  const rows = Array.from({ length: 5000 }, (_, i) => ({
+    ...samples[0], id: String(i),
+    lat: 38 + (i * 137 % 997) / 250, lon: -84.5 + (i * 173 % 991) / 200,
+  }));
+  for (const size of [{ width: 366, height: 360 }, { width: 320, height: 155 },
+                      { width: 720, height: 300 }]) {
+    const groups = clusters(rows, view, size);
+    assert.equal(groups.flat().length, rows.length);
+    assert.equal(new Set(groups.flat()).size, rows.length);
+    const pins = groups.map(center);
+    for (const [i, a] of pins.entries()) {
+      for (const b of pins.slice(i + 1)) {
+        const dx = (a.longitude - b.longitude) * size.width / view.longitudeDelta;
+        const dy = (a.latitude - b.latitude) * size.height / view.latitudeDelta;
+        assert.ok(Math.hypot(dx, dy) >= pinSpacing - 1e-8);
+      }
+    }
+  }
 });

@@ -40,17 +40,58 @@ export function fit(rows: Station[]): Bounds {
   };
 }
 
-// Keep native marker count bounded even for a whole state.
-export function clusters(rows: Station[], view: Bounds) {
-  const cells = new Map<string, Station[]>();
-  for (const s of rows) {
-    const x = (s.lon - view.longitude) / view.longitudeDelta;
-    const y = (s.lat - view.latitude) / view.latitudeDelta;
-    if (Math.abs(x) > 0.5 || Math.abs(y) > 0.5) continue;
-    const key = Math.floor((x + 0.5) * 8) + "," + Math.floor((y + 0.5) * 9);
-    const group = cells.get(key);
-    if (group) group.push(s);
-    else cells.set(key, [s]);
+export const pinSize = 40;
+export const pinSpacing = pinSize + 16;
+type Size = { width: number; height: number };
+
+export function center(group: Station[]): Point {
+  let latitude = 0, longitude = 0;
+  for (const s of group) {
+    latitude += s.lat;
+    longitude += s.lon;
   }
-  return [...cells.values()];
+  return { latitude: latitude / group.length, longitude: longitude / group.length };
+}
+
+// Project the visible region into layout points. Every merge moves the
+// centroid, so check the merged marker again before placing it.
+export function clusters(rows: Station[], view: Bounds, size: Size = { width: 360, height: 400 }) {
+  const { width, height } = size;
+  if (width <= 0 || height <= 0 || view.longitudeDelta <= 0 || view.latitudeDelta <= 0)
+    return [];
+  const groups: { x: number; y: number; rows: Station[] }[] = [];
+  for (const station of rows) {
+    let x = (station.lon - view.longitude) * width / view.longitudeDelta;
+    let y = (station.lat - view.latitude) * height / view.latitudeDelta;
+    if (Math.abs(x) > width / 2 || Math.abs(y) > height / 2) continue;
+    let members = [station];
+    while (true) {
+      let closest = -1, limit = pinSpacing ** 2;
+      for (let i = 0; i < groups.length; i++) {
+        const d = (x - groups[i].x) ** 2 + (y - groups[i].y) ** 2;
+        if (d < limit) {
+          closest = i;
+          limit = d;
+        }
+      }
+      if (closest < 0) break;
+      const other = groups[closest];
+      groups.splice(closest, 1);
+      const weight = other.rows.length / (members.length + other.rows.length);
+      x += (other.x - x) * weight;
+      y += (other.y - y) * weight;
+      if (members.length < other.rows.length) {
+        other.rows.push(...members);
+        members = other.rows;
+      } else {
+        members.push(...other.rows);
+      }
+    }
+    groups.push({ x, y, rows: members });
+  }
+  // Keep the list order in the detail panel, including co-located stations.
+  const order = new Map(rows.map((s, i) => [s, i]));
+  return groups.map(group =>
+    group.rows.sort((a, b) => order.get(a)! - order.get(b)!),
+  );
 }

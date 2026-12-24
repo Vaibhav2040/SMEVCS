@@ -54,6 +54,8 @@ provider may receive viewport information. Android uses the list fallback
 until a map provider is configured.
 
 On iOS, Saved map displays filtered bookmarks. List returns to Saved.
+Markers use the measured map area and group nearby stations around their
+average coordinates. Group membership updates after zooming or panning.
 The map fits station coordinates only. Near me never centers it on the driver.
 
 ### Near me
@@ -129,7 +131,8 @@ npm ci
 npm run check:ios
 ```
 
-The check uses a temporary source copy, builds a Release app locally,
+The check uses an ignored temporary copy under mobile/.expo to keep the
+entry path consistent across Expo and Xcode. It builds a Release app locally,
 installs it on the booted test phone and requests a relaunch. Use a simulator
 with synthetic data only. With multiple phones booted set VP_SIM_UDID to
 the chosen ID from xcrun simctl list devices booted. The bundle command
@@ -154,7 +157,11 @@ After check:ios, set VP_SIM_UDID to the dedicated test phone ID and run
 `bash find-ui/run.sh --release` from mobile. Use synthetic data only.
 The runner grants foreground location, sets simulated Cleveland coordinates
 and resets the permission and simulated location on exit. The public
-directory test requires AFDC service. The Saved test removes River Walk
+directory tests require AFDC service. Leave the simulator in the foreground
+and untouched during testLocationExpiry. This uses five real minutes and
+records the last visible distance and its removal. The keyboard check
+requires the iOS software keyboard to appear when tapping the search field.
+The Saved test removes River Walk
 only if it added that bookmark. Run `bash find-ui/run.sh --denied` separately
 to revoke access, check the denial alert and try manual search. If interrupted, check Saved for test data.
 

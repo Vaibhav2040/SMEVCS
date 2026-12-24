@@ -202,3 +202,13 @@ See the [run record and screenshots](evidence/hybrid/README.md) for the
 [Release test instructions](../mobile/README.md#release-checks-on-ios).
 Use native Fit all and List for the current map. The older cloud M21
 outline and street controls apply only to the historical WebView version.
+
+## Map spacing and location expiry · 2026-12-24 UTC
+
+[Release report, nine screenshots and logs](evidence/map-spacing/README.md)
+for the follow-up to 9018090. VoltPilot-Test, iOS 26.5, Xcode 27.3.
+The first build exposed a control covering a cluster after zoom. On the
+final build both controls were outside the map and labels stayed readable.
+The keyboard no longer blocked Saved. The real five-minute expiry and
+manual search after denial passed. Repeat with the [Release and denial
+checks](../mobile/README.md#release-checks-on-ios).
