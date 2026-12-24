@@ -51,7 +51,7 @@ Fictional samples omit the AFDC detail block.
 
 Find, Saved and Charge time work without a profile or account. Open Profile →
 Driver to optionally save a name, email, phone or home city. Enter the city
-manually. VoltPilot does not request location or send these fields to AFDC
+manually. The profile editor does not request location or send these fields to AFDC
 or Maps. Save edits before switching sections. Clear individual fields and
 save, or use Clear driver details to remove the entire entry.
 
@@ -155,7 +155,7 @@ WebView dependency. Map opens the filtered Find or Saved list. Pan, zoom,
 reset or select a pin. Counts group nearby stations. Choose a group to see
 its cards. Removing a saved station in Saved returns to the refreshed list.
 
-Outlines work offline. No GPS permission is requested. Load OSM streets
+Outlines work offline. Opening Map alone requests no GPS permission. Load OSM streets
 requests the visible tiles from tile.openstreetmap.org, revealing IP address
 and approximate viewport. No background tile downloads. Review the provider
 policy and capacity before public rollout. Availability is unknown.
@@ -165,3 +165,18 @@ reference removed) and us-atlas 3.0.1 states-10m.json converted to GeoJSON
 with topojson-client 3, rounded to four decimals. Both license notices are
 in map/. From mobile, python3 map/check.py uses Playwright and Linux Chromium
 to exercise the embedded document with a mock native bridge and blocked tiles.
+
+### Near me
+
+Run npm ci and rebuild the native client to include expo-location.
+After loading public stations or opening Saved, tap Near me to request
+one foreground location fix. Distances are approximate straight-line miles
+within filtered results. No automatic state change, route mileage or live
+occupancy. Fictional samples stay unranked at the end. Use Clear distance
+and tap Near me again to refresh after moving.
+
+The app keeps the fix in memory for up to five minutes and clears it on
+tab changes, reload, switching to samples or backgrounding. It never writes
+the fix to bookmarks or sends it to the map or AFDC. Cancel and the 15-second
+lookup timeout discard late results. The OS may finish its one-shot request.
+Location denial leaves manual search available.

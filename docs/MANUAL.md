@@ -140,3 +140,19 @@ NACS and confirm only Cincinnati appears. Open Saved → Map, remove the test
 bookmark and verify the list refreshes. Test zoom, reset, grouped pins,
 street failure and return to outlines. Use an authorized fixture for AFDC
 directions. Record revision, device, runtime, launch and screenshots.
+
+## M22 Foreground distance sorting
+
+On each dedicated test device use a simulated location and synthetic AFDC
+fixture. From (0,0), stations (0,1) and (0,2) should sort at approximately
+69.1 and 138.2 miles. Start with the farther record first. Verify:
+
+1. No prompt at startup or on Map. Samples alone offer no Near me.
+2. Deny Near me and check manual search. Allow foreground access on retry
+   via app settings if needed. Check filter changes, selected map cards
+   and Saved. No sample or invalid coordinate receives a distance.
+3. Clear distance, change tabs, background and wait five minutes in separate
+   trials. Each should restore the original order. Cancel a slow request
+   and verify late fixes are ignored. Inspect bookmarks for station data only.
+
+Record revision, device, runtime, launch and results without personal location.

@@ -4,6 +4,16 @@
     "slug": "voltpilot-driver",
     "version": "1.0.0",
     "userInterfaceStyle": "light",
+    "plugins": [
+      ["expo-location", {
+        "locationWhenInUsePermission": "Sort loaded charging stations by distance from your current location.",
+        "locationAlwaysPermission": false,
+        "locationAlwaysAndWhenInUsePermission": false,
+        "isAndroidForegroundServiceEnabled": false,
+        "isAndroidBackgroundLocationEnabled": false,
+        "isIosBackgroundLocationEnabled": false
+      }]
+    ],
     "ios": { "bundleIdentifier": "com.smevcs.voltpilot" },
     "android": { "package": "com.smevcs.voltpilot" }
   }

@@ -1,3 +1,5 @@
+import { eligible, nearest } from "./nearby";
+import { useNearby } from "./useNearby";
 import { StationMap } from "./StationMap";
 import React, { useEffect, useState } from "react";
 import {
@@ -561,14 +563,17 @@ function Driver() {
     const code = state.trim().toUpperCase();
     if (!/^[A-Z]{2}$/.test(code))
       return Alert.alert("Enter a two-letter US state code");
+    nearby.clear();
     await directory.load(code, show);
   }
-  const rows = (tab === "Saved" ? saved : stations).filter(
+  const filtered = (tab === "Saved" ? saved : stations).filter(
     (s) =>
       matches(s, query, plug === "profile" ? "" : plug, fast) &&
       (plug !== "profile" ||
         (vehicle && profileMatch(vehicle.inlet, s.plugs, fast))),
   );
+  const nearby = useNearby();
+  const { rows, distance } = nearest(filtered, nearby.origin);
   const [mapping, setMapping] = useState(false);
   const stationCard = (s: Station) => (
     <View style={css.card}>
@@ -583,6 +588,11 @@ function Driver() {
         {s.plugs.join(" · ") || "Connectors unknown"}
         {vehicle && !s.sample ? "\n" + plugNote(vehicle.inlet, s.plugs) : ""}
       </Text>
+      {distance.has(s) && (
+        <Text style={css.note}>
+          ≈ {distance.get(s)!.toFixed(1)} mi · straight line
+        </Text>
+      )}
       <AccessDetails station={s} />
       <View style={css.row}>
         {!s.sample && (
@@ -611,6 +621,7 @@ function Driver() {
             disabled={writing || (ready === "loading" && t === "Charge time")}
             on={tab === t}
             run={() => {
+              nearby.clear();
               page(t);
               search("");
               select("");
@@ -718,6 +729,7 @@ function Driver() {
                 disabled={busy}
                 run={() => {
                   directory.cancel();
+                  nearby.clear();
                   show(offline);
                 }}
               />
@@ -775,13 +787,36 @@ function Driver() {
               {rows.length} {rows.length === 1 ? "match" : "matches"} · No live
               availability
             </Text>
+            {(filtered.some(eligible) || nearby.origin || nearby.waiting) && (
+              <Button
+                label={
+                  nearby.waiting
+                    ? "Cancel"
+                    : nearby.origin
+                      ? "Clear distance"
+                      : "Near me"
+                }
+                on={!!nearby.origin}
+                run={
+                  nearby.origin || nearby.waiting ? nearby.clear : nearby.start
+                }
+              />
+            )}
             <Button
               label="Map"
               disabled={!rows.length}
               run={() => setMapping(true)}
             />
           </View>
+          {nearby.origin && (
+            <Text style={css.note}>
+              Nearest first ·{" "}
+              {tab === "Saved" ? "saved AFDC stations" : "loaded AFDC stations"}{" "}
+              only
+            </Text>
+          )}
           <FlatList
+            key={nearby.origin ? "near" : "default"}
             data={rows}
             keyboardShouldPersistTaps="handled"
             keyExtractor={(s) => s.id}

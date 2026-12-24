@@ -211,3 +211,18 @@ exported iOS 3.15 MB and Android 3.16 MB. npm run check:ios exited 2.
 Simulator BLOCKED on Linux, no Xcode, device, runtime, launch or M21 results.
 Android native checks pending. Scheduler tariff and 500 seeded cases passed.
 Next run [M21](MANUAL.md#m21-filtered-station-map) on dedicated devices.
+
+## 2026-12-24 UTC · Optional nearest-first station search
+
+From 1d5bb55, mobile/nearby.ts ranks filtered AFDC stations locally with
+great-circle distances. mobile/useNearby.ts limits location to an opt-in
+foreground snapshot. No new station fetch. See [M22](MANUAL.md#m22-foreground-distance-sorting).
+
+Synthetic results from mobile: npm test 37/37, npm run typecheck exit 0.
+Expo introspection showed only when-in-use on iOS and coarse/fine location
+on Android. python3 map/check.py passed with mocked bridge and blocked tiles.
+Scheduler tariff and 500 seeded cases passed. npm run bundle exited 0,
+iOS and Android Hermes exports 3.19 MB each. npm run check:ios exited 2.
+iOS Simulator BLOCKED on Linux without Xcode. Android adb and emulator absent.
+No native device, runtime, launch or permission results. Next run M21 and
+M22 on dedicated personal devices before relying on location behavior.

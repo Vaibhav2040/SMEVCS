@@ -506,14 +506,100 @@ test("access detail fallback survives missing group labels and a false restricti
 
 import { mapDocument, mappable, selection } from "./map/document";
 test("map excludes invalid coordinates and keeps station text out of HTML", () => {
-  assert.ok(!mappable({...samples[0], lat: 91}));
-  assert.ok(!mappable({...samples[0], lon: NaN}));
-  const doc = mapDocument([{...samples[0], name: "</script>private-name"}]);
+  assert.ok(!mappable({ ...samples[0], lat: 91 }));
+  assert.ok(!mappable({ ...samples[0], lon: NaN }));
+  const doc = mapDocument([{ ...samples[0], name: "</script>private-name" }]);
   assert.ok(!doc.includes("private-name"));
   assert.ok(doc.includes("[39.96,-83,0,1,1]"));
 });
 test("map accepts only in-range station indexes", () => {
-  assert.deepEqual(selection("[1,1,0]",3), [1,0]);
+  assert.deepEqual(selection("[1,1,0]", 3), [1, 0]);
   for (const msg of ["[1,2]", "[-1]", "[0.2]", "null", "oops"])
-    assert.deepEqual(selection(msg,2), []);
+    assert.deepEqual(selection(msg, 2), []);
+});
+
+import { locateOnce, miles, nearest } from "./nearby";
+const zero = { lat: 0, lon: 0 };
+test("great circle miles handle the date line and identical positions", () => {
+  assert.equal(miles(zero, zero), 0);
+  assert.ok(
+    Math.abs(miles({ lat: 0, lon: 179.5 }, { lat: 0, lon: -179.5 }) - 69.09) <
+      0.02,
+  );
+});
+test("nearest sorts matching public stations without mutating bookmarks", () => {
+  const far = { ...samples[0], sample: false, lat: 1, lon: 0 };
+  const near = { ...far, id: "near", lat: 0.2 };
+  const invalid = { ...far, id: "bad", lon: 200 };
+  const list = [samples[0], far, invalid, near];
+  const before = JSON.stringify(list);
+  const result = nearest(list, zero);
+  assert.deepEqual(result.rows, [near, far, samples[0], invalid]);
+  assert.equal(result.distance.size, 2);
+  assert.equal(JSON.stringify(list), before);
+  assert.equal(nearest(list, null).rows, list);
+  assert.deepEqual(nearest([far], zero).rows, [far]);
+});
+test("denied location never triggers a position lookup", async () => {
+  let calls = 0;
+  await assert.rejects(
+    locateOnce(
+      {
+        permission: async () => false,
+        locate: async () => {
+          calls++;
+          return zero;
+        },
+      },
+      new AbortController().signal,
+    ),
+    /denied/,
+  );
+  assert.equal(calls, 0);
+});
+test("cancel while permission is pending prevents a position lookup", async () => {
+  const c = new AbortController();
+  const pending = locateOnce(
+    { permission: async () => true, locate: async () => assert.fail() },
+    c.signal,
+  );
+  c.abort();
+  assert.equal(await pending, null);
+});
+test("timeout, invalid fix and successful retry", async () => {
+  const signal = new AbortController().signal;
+  const permission = async () => true;
+  await assert.rejects(
+    locateOnce({ permission, locate: () => new Promise(() => {}) }, signal, 5),
+    /timed out/,
+  );
+  await assert.rejects(
+    locateOnce(
+      { permission, locate: async () => ({ ...zero, lat: NaN }) },
+      signal,
+    ),
+    /Invalid/,
+  );
+  assert.deepEqual(
+    await locateOnce({ permission, locate: async () => zero }, signal),
+    zero,
+  );
+});
+test("a late fix after cancel cannot restore distance sorting", async () => {
+  const c = new AbortController();
+  let finish!: (p: typeof zero) => void;
+  const pending = locateOnce(
+    {
+      permission: async () => true,
+      locate: () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    },
+    c.signal,
+  );
+  await Promise.resolve();
+  c.abort();
+  finish(zero);
+  assert.equal(await pending, null);
 });

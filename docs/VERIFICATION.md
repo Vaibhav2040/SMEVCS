@@ -45,7 +45,7 @@ The MySQL image digest appears before the scheduler test.
 - ViewInformation.jsp reads a password session attribute that UserLoginController does not set. Verify profile fields with a synthetic account and use an authenticated ID lookup before relying on them. Never add a plaintext password to session state.
 - The [schema](../database/schema.sql) separates users, admin, slots and payments. Account passwords still use plaintext comparisons. Keep private pending password migration and security review.
 - The [workflow](../.github/workflows/voltpilot.yml) defines pull request and manual checks. Hosted execution requires a run URL and matching commit before recording a pass.
-- GPS maps on mobile, cost and range estimates, secure mobile accounts, reservation concurrency and the Ohio pilot are future work. See [roadmap](../ROADMAP.md) and [manual checks](MANUAL.md).
+- Automatic cross-state discovery, cost and range estimates, secure mobile accounts, reservation concurrency and the Ohio pilot are future work. See [roadmap](../ROADMAP.md) and [manual checks](MANUAL.md).
 
 ## Repeat the run
 
