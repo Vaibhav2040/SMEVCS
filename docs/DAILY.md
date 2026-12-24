@@ -98,3 +98,18 @@ Mac simulator and Android.
 [Sanitized results and artifact hashes](evidence/20261224-search.log).
 The first export could not create the Expo cache. Retrying with a temporary
 writable HOME succeeded. No live station request or native launch in this run.
+
+## 2026-12-24 UTC · Android search evidence
+
+Starting at cbdd03c, added [one-screen M20 verification](../mobile/README.md#android-m20-screen-check)
+in mobile/check_android.py with mobile/test_check_android.py. Require an
+explicit emulator serial and the dedicated AVD name before reading the screen.
+Report only synthetic query, tab, device name, API and result. Never save UI XML.
+
+From mobile, python3 -B -m unittest test_check_android passed 3 tests
+(8 positive screens, 6 mismatches and 2 device guards). npm test passed
+29/29. From root, node tests/test-voltpilot.cjs passed tariff and 500 scenarios.
+Android check exited 2, adb unavailable. npm run check:ios exited 2,
+iOS Simulator BLOCKED on Linux. Neither platform had a device, runtime,
+launch or native M20 result. No app change or new export. Next validate
+the accessibility labels and all eight cases on the personal emulator.

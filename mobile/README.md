@@ -123,3 +123,27 @@ traffic. Do not navigate from those cards. The first PA request fails and
 the second succeeds. IN ignores abort and completes after the next OH result.
 Allow the normal 20-second timeout. Both tests relaunch the fixture to reset
 its state. The normal Release entry and storage are unchanged.
+
+### Android M20 screen check
+
+Use a dedicated personal Android Studio virtual device named exactly
+`VoltPilot-Test` with the standalone VoltPilot build from the revision
+under test. Expo Go has a different package. Use only offline samples
+and no other bookmarks. Follow [M20](../docs/MANUAL.md#m20-city-and-state-search).
+After each query, dismiss the keyboard and keep the result visible.
+From mobile, substitute the dedicated emulator serial and current tab and
+query in this example. Preserve spaces inside quotes.
+
+```sh
+python3 check_android.py emulator-5554 Find 'Columbus OH'
+python3 check_android.py emulator-5554 Saved 'Columbus   OH'
+python3 check_android.py emulator-5554 Saved 'Columbus IN'
+```
+
+Record the installed build revision separately alongside each JSON result.
+Repeat all four queries in both tabs. The script checks one visible screen,
+does not install or drive the app, and discards the UI dump. Exit 2 includes
+missing adb or invalid arguments. Exit 1 means the screen could not be
+verified. Android accessibility labels and selection state still need real
+device validation. Run synthetic checks with
+`python3 -B -m unittest test_check_android`.
