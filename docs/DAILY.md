@@ -161,3 +161,21 @@ Scheduler tariff and 500 seeded scenarios passed. No app builds or changes.
 
 The simulator includes taper by design. No field validation. Exercise offered,
 completion unconfirmed. Next group misses by charge target using SQL.
+
+## 2026-12-24 UTC · ML-02 SQL error analysis
+
+From 6b75ad8, shared predictions in ml/charge.py with [report.py](../ml/report.py)
+and [errors.sql](../ml/errors.sql). In-memory SQLite only. Same synthetic
+holdout as ML-01, no tuning or new field evidence. Results in minutes.
+
+| Target | Count | Formula MAE | Model MAE | Max model error |
+|---|---:|---:|---:|---:|
+| 65–80% | 86 | 2.144 | 1.275 | 3.745 |
+| 81–90% | 56 | 5.657 | 2.544 | 9.489 |
+| 91–100% | 58 | 11.924 | 2.895 | 9.233 |
+
+From ml, python3 -B -m unittest passed 7/7 including test_report.py.
+python3 -B report.py produced the table. python3 -B charge.py reproduced
+overall MAEs of 5.964 and 2.100. Scheduler tariff and 500 seeded cases
+passed. No mobile changes. Weighted mean exercise offered, completion
+unconfirmed. Next test a changed taper threshold on fresh synthetic data.

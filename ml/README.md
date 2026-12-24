@@ -46,3 +46,20 @@ no real-world accuracy guarantee. Keep the calculator unchanged.
 Use a new untouched evaluation set after tuning. Future real-world evaluation
 requires authorized data, verified licensing, pre-charge inputs and a reliable
 charge completion time separate from unplug time.
+
+## ML-02 · SQL error analysis
+
+From ml with the same environment, run `python report.py`. SQLite groups
+the same 200 held-out sessions by target percentage in memory. No MySQL
+credentials or external data are needed. MAE averages absolute differences
+so early and late estimates cannot cancel. The maximum is one session.
+
+### 15-minute challenge
+
+Predict which band has the highest average error. Read errors.sql, then
+run the report. Reconstruct the overall model MAE from the three rows
+by multiplying each mean by its count, adding and dividing by 200.
+Compare with `python charge.py`. Expect agreement within 0.001 minute
+because printed values are rounded. Explain why the largest individual
+miss can occur in another band. Run `python -B -m unittest` to check the
+boundaries and the unrounded calculation.

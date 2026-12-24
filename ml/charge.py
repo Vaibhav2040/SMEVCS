@@ -33,7 +33,7 @@ def sessions(seed, count):
         yield (capacity, start, target, kw), row[0] + extra * rng.uniform(0.5, 1.7) + rng.uniform(0, 4)
 
 
-def compare(include_high=True):
+def predictions(include_high=True):
     x, y = zip(*sessions(42, 800))
     test, actual = zip(*sessions(43, 200))
     width = 2 if include_high else 1
@@ -42,6 +42,11 @@ def compare(include_high=True):
         "Formula": [minutes(*r) for r in test],
         "Regression": model.predict([features(*r)[:width] for r in test]),
     }
+    return test, actual, estimates
+
+
+def compare(include_high=True):
+    _, actual, estimates = predictions(include_high)
     return {name: (mean_absolute_error(actual, pred),
                    root_mean_squared_error(actual, pred),
                    r2_score(actual, pred)) for name, pred in estimates.items()}
