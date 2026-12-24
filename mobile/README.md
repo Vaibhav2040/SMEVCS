@@ -53,12 +53,24 @@ the same search and filters. Map tiles require network access and the map
 provider may receive viewport information. Android uses the list fallback
 until a map provider is configured.
 
-Near me requests foreground location on demand. It uses a single position
-in memory for approximate straight-line miles and nearest-first ordering
-of public listings in the loaded directory. No automatic state lookup,
-background tracking or location storage. Tap Clear location or relaunch to
-forget the reference point. Denying access leaves manual search and the
-list available. A different state must be loaded explicitly.
+On iOS, Saved map displays filtered bookmarks. List returns to Saved.
+The map fits station coordinates only. Near me never centers it on the driver.
+
+### Near me
+
+Run npm ci and rebuild the native client to include expo-location.
+After loading public stations or opening Saved, tap Near me to request
+one foreground location fix. Distances are approximate straight-line miles
+within filtered results. No automatic state change, route mileage or live
+occupancy. Fictional samples stay unranked at the end. Use Clear location
+and tap Near me again to refresh after moving.
+
+The app keeps the fix in memory for up to five minutes and clears it on
+tab changes, reload, switching to samples or backgrounding. It never writes
+the fix to bookmarks or sends it to the map or AFDC. Cancel and the 15-second
+lookup timeout discard late results. The OS may finish its one-shot request.
+Location denial leaves manual search available.
+
 
 ## Station access
 
@@ -136,6 +148,16 @@ The simulator build also raises the SVG filter resource
 target from 12.4 to 15.1 for Xcode 27. Recheck both workarounds when
 upgrading Expo, AsyncStorage or react-native-svg.
 
+## Release checks on iOS
+
+After check:ios, set VP_SIM_UDID to the dedicated test phone ID and run
+`bash find-ui/run.sh --release` from mobile. Use synthetic data only.
+The runner grants foreground location, sets simulated Cleveland coordinates
+and resets the permission and simulated location on exit. The public
+directory test requires AFDC service. The Saved test removes River Walk
+only if it added that bookmark. Run `bash find-ui/run.sh --denied` separately
+to revoke access, check the denial alert and try manual search. If interrupted, check Saved for test data.
+
 ## Find screen network tests on iOS
 
 With the dedicated phone booted, set VP_SIM_UDID to its exact ID, then run
@@ -152,3 +174,27 @@ traffic. Do not navigate from those cards. The first PA request fails and
 the second succeeds. IN ignores abort and completes after the next OH result.
 Allow the normal 20-second timeout. The tests relaunch the fixture to reset
 its state. The normal Release entry and storage are unchanged.
+
+### Android M20 screen check
+
+Use a dedicated personal Android Studio virtual device named exactly
+`VoltPilot-Test` with the standalone VoltPilot build from the revision
+under test. Expo Go has a different package. Use only offline samples
+and no other bookmarks. Follow [M20](../docs/MANUAL.md#m20-city-and-state-search).
+After each query, dismiss the keyboard and keep the result visible.
+From mobile, substitute the dedicated emulator serial and current tab and
+query in this example. Preserve spaces inside quotes.
+
+```sh
+python3 check_android.py emulator-5554 Home 'Columbus OH'
+python3 check_android.py emulator-5554 Saved 'Columbus   OH'
+python3 check_android.py emulator-5554 Saved 'Columbus IN'
+```
+
+Record the installed build revision separately alongside each JSON result.
+Repeat all four queries in both tabs. The script checks one visible screen,
+does not install or drive the app, and discards the UI dump. Exit 2 includes
+missing adb or invalid arguments. Exit 1 means the screen could not be
+verified. Android accessibility labels and selection state still need real
+device validation. Run synthetic checks with
+`python3 -B -m unittest test_check_android`.

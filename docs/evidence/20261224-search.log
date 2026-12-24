@@ -1,0 +1,26 @@
+2026-12-24 UTC | 70e7a12 + search changes | Linux
+2398fb7b85a5ec332fdfe9985da1ce155d41c911	mobile/driver.ts
+f8fdb436468fcd7b23d299cc84759f1fece9ce9a	mobile/driver.test.ts
+Passed tariff test and 500 seeded charging scenarios
+Maven 3.9.9 offline clean package | Tomcat 9.0.118 | tests/integration.py Docker mysql:8.4
+[INFO] BUILD SUCCESS
+8.4.13
+PASS registration, invalid and valid driver login, dashboard and slot permissions
+PASS operator login, slot add/list/delete, role switching and both logouts
+npm test | baseline 28/28 | new test failed before fix | after fix
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1575.595265
+npm run typecheck exit 0 | npm run bundle exit 0
+7 simulated release launch checks passed
+Fixture bundle launch check passed
+npm run check:ios exit 2 | no device/runtime/launch/M20 | Android runtime unavailable
+iOS Simulator BLOCKED — macOS and Xcode required on this Linux host
+8cbc52f19eb7fd84ce73c2780051481607f2a4e38eb041b6174a85fe9e00c642  target/SMEVCS-1.0.war
+c2302f11a8978b231ac2d46be91aa4faabcad987ecb1cd95d6cea0753a6e71a5  mobile/dist/_expo/static/js/android/AppEntry-1cf8c17f0b1dac43d3ade6dc2f30056a.hbc
+3087c942dabc72b85a5a0666ee646db3cee50521681b320896543245a10ff3b8  mobile/dist/_expo/static/js/ios/AppEntry-7d3b5460ed2262b3bf89bf26a575d01e.hbc

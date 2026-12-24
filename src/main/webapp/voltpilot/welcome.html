@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VoltPilot — Charge smarter. Drive further.</title>
+    <link rel="stylesheet" href="electric/style.css" />
+    <link rel="stylesheet" href="electric/night.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>VoltPilot <i>/</i></strong
+        ><a href="index.html#stations"
+          >Find stations <span aria-hidden="true">→</span></a
+        >
+      </header>
+      <section>
+        <h1>Charge smarter.<br />Drive further.</h1>
+        <nav>
+          <a class="start" href="index.html#sim">Get Started</a
+          ><a href="index.html#stations"
+            >Explore Stations
+            <span class="diagonal" aria-hidden="true">→</span></a
+          >
+        </nav>
+      </section>
+      <figure>
+        <img
+          src="electric/night.webp"
+          alt="Silver fastback charging beside a forested mountain lake"
+          width="1536"
+          height="1024"
+        />
+        <svg viewBox="0 0 1536 1024" aria-hidden="true">
+          <path
+            d="M1406 452 C1393 502 1416 607 1378 672 S1314 779 1080 797 C909 815 861 802 803 697 C753 602 732 544 694 513"
+            pathLength="1000"
+          />
+        </svg>
+      </figure>
+      <aside>
+        <a href="interactive.html"
+          ><svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 2 22 7V17L12 22 2 17V7Z M2 7 12 12 22 7 M12 12V22"
+            /></svg
+          >View in 3D</a
+        >
+        <button id="energy" hidden aria-label="Pause charging animation">
+          Ⅱ
+        </button>
+      </aside>
+    </main>
+    <script>
+      const button = document.querySelector("#energy");
+      const preference = matchMedia("(prefers-reduced-motion: reduce)");
+      function playback(play) {
+        document.querySelector("path").style.animationPlayState = play
+          ? "running"
+          : "paused";
+        button.setAttribute(
+          "aria-label",
+          play ? "Pause charging animation" : "Play charging animation",
+        );
+        button.textContent = play ? "Ⅱ" : "";
+      }
+      button.onclick = () => playback(!button.textContent);
+      preference.onchange = () => playback(!preference.matches);
+      playback(!preference.matches);
+      button.hidden = false;
+    </script>
+  </body>
+</html>

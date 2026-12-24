@@ -21,7 +21,7 @@ locations and notifications.
 | W3 | Exercise web directory, simulator, preview and dashboards | Capture map attribution, filters, sample inputs, outputs and any rendering errors |
 | W4 | Search a synthetic local slot and inspect history in isolated development | Record differences between payment records and reservations. Never initiate real transactions. |
 
-## Vehicle profile follow-up · pending on both platforms
+## Vehicle profile follow-up · Android pending
 
 | ID | Action | Expected evidence |
 |---|---|---|
@@ -158,3 +158,47 @@ Release 1.0.0 on iPhone 17 – VoltPilot-Test, iOS 26.5, from a3fd0aa plus VOL-3
 - Run each location case separately. A combined run without permission setup failed both location assertions when the system prompt interrupted the first case and the second inherited denial. Revoke location for the demo case. Grant location and set simulated coordinates for the public case. Clear simulation and reset the app permission afterward.
 - Passed 31 mobile tests, TypeScript, seven launch checks, the tariff example and 500 seeded scheduler scenarios. Android fallback was not device-tested.
 - Both location cases passed again with separate setup. Simulated location was cleared and VoltPilot location permission reset.
+
+## M20 City and state search
+
+On each platform select Samples and clear filters. Search for `Columbus OH`,
+`Columbus, OH` and `Columbus   OH`. Expect River Walk each time. Save it,
+repeat in Saved, then try `Columbus IN` and confirm River Walk disappears.
+Remove only the bookmark created for this test.
+
+2026-12-24 UTC, 70e7a12 plus the search change. iOS Simulator BLOCKED
+on Linux. No device, runtime, launch or changed-flow result. Android
+device check pending. Both bundle exports passed separately.
+
+## Cloud M21 Filtered station map (historical Leaflet plan)
+
+On each personal device test Samples → Map with three orange pins. Tap
+Columbus, verify River Walk without Directions, save and return. Filter by
+NACS and confirm only Cincinnati appears. Open Saved → Map, remove the test
+bookmark and verify the list refreshes. Test zoom, reset, grouped pins,
+street failure and return to outlines. Use an authorized fixture for AFDC
+directions. Record revision, device, runtime, launch and screenshots.
+
+## Cloud M22 Foreground distance sorting
+
+On each dedicated test device use a simulated location and synthetic AFDC
+fixture. From (0,0), stations (0,1) and (0,2) should sort at approximately
+69.1 and 138.2 miles. Start with the farther record first. Verify:
+
+1. No prompt at startup or on Map. Samples alone offer no Near me.
+2. Deny Near me and check manual search. Allow foreground access on retry
+   via app settings if needed. Check filter changes, selected map cards
+   and Saved. No sample or invalid coordinate receives a distance.
+3. Clear distance, change tabs, background and wait five minutes in separate
+   trials. Each should restore the original order. Cancel a slow request
+   and verify late fixes are ignored. Inspect bookmarks for station data only.
+
+Record revision, device, runtime, launch and results without personal location.
+
+## Hybrid iOS verification · 2026-12-24 UTC
+
+See the [run record and screenshots](evidence/hybrid/README.md) for the
+9e68a6e + 88d4274 Release on VoltPilot-Test. Repeat with the
+[Release test instructions](../mobile/README.md#release-checks-on-ios).
+Use native Fit all and List for the current map. The older cloud M21
+outline and street controls apply only to the historical WebView version.

@@ -1,0 +1,237 @@
+
+> mobile@1.0.0 test
+> tsx --test driver.test.ts
+
+TAP version 13
+# Subtest: charge time includes 10% losses and rounds up
+ok 1 - charge time includes 10% losses and rounds up
+  ---
+  duration_ms: 12.158708
+  type: 'test'
+  ...
+# Subtest: rejects absent, inverted and impossible inputs
+ok 2 - rejects absent, inverted and impossible inputs
+  ---
+  duration_ms: 0.337041
+  type: 'test'
+  ...
+# Subtest: city and state search tolerates omitted commas and extra spaces
+ok 3 - city and state search tolerates omitted commas and extra spaces
+  ---
+  duration_ms: 0.204208
+  type: 'test'
+  ...
+# Subtest: AFDC normalization and combined search
+ok 4 - AFDC normalization and combined search
+  ---
+  duration_ms: 0.1985
+  type: 'test'
+  ...
+# Subtest: saved snapshots toggle by stable ID after serialization
+ok 5 - saved snapshots toggle by stable ID after serialization
+  ---
+  duration_ms: 13.246666
+  type: 'test'
+  ...
+# Subtest: directions use native handlers and exclude samples
+ok 6 - directions use native handlers and exclude samples
+  ---
+  duration_ms: 0.261125
+  type: 'test'
+  ...
+# Subtest: timeout clears previous results, labels samples and recovers on retry
+ok 7 - timeout clears previous results, labels samples and recovers on retry
+  ---
+  duration_ms: 21.076833
+  type: 'test'
+  ...
+# Subtest: 429 clears previous results, labels samples and recovers on retry
+ok 8 - 429 clears previous results, labels samples and recovers on retry
+  ---
+  duration_ms: 0.349625
+  type: 'test'
+  ...
+# Subtest: malformed clears previous results, labels samples and recovers on retry
+ok 9 - malformed clears previous results, labels samples and recovers on retry
+  ---
+  duration_ms: 0.372542
+  type: 'test'
+  ...
+# Subtest: wrong state clears previous results, labels samples and recovers on retry
+ok 10 - wrong state clears previous results, labels samples and recovers on retry
+  ---
+  duration_ms: 0.994041
+  type: 'test'
+  ...
+# Subtest: invalid rows clears previous results, labels samples and recovers on retry
+ok 11 - invalid rows clears previous results, labels samples and recovers on retry
+  ---
+  duration_ms: 0.280042
+  type: 'test'
+  ...
+# Subtest: network clears previous results, labels samples and recovers on retry
+ok 12 - network clears previous results, labels samples and recovers on retry
+  ---
+  duration_ms: 0.308125
+  type: 'test'
+  ...
+# Subtest: late response cannot replace a newer state
+ok 13 - late response cannot replace a newer state
+  ---
+  duration_ms: 0.183167
+  type: 'test'
+  ...
+# Subtest: valid empty response stays empty
+ok 14 - valid empty response stays empty
+  ---
+  duration_ms: 0.076125
+  type: 'test'
+  ...
+# Subtest: vehicle values accept local decimals and optional DC
+ok 15 - vehicle values accept local decimals and optional DC
+  ---
+  duration_ms: 0.271875
+  type: 'test'
+  ...
+# Subtest: vehicle validation rejects invalid fields and unspecified CCS variant
+ok 16 - vehicle validation rejects invalid fields and unspecified CCS variant
+  ---
+  duration_ms: 0.156875
+  type: 'test'
+  ...
+# Subtest: regional connectors never infer fit from ambiguous saved data
+ok 17 - regional connectors never infer fit from ambiguous saved data
+  ---
+  duration_ms: 0.127708
+  type: 'test'
+  ...
+# Subtest: invalid persisted data and failed updates surface without hidden resets
+ok 18 - invalid persisted data and failed updates surface without hidden resets
+  ---
+  duration_ms: 0.957167
+  type: 'test'
+  ...
+# Subtest: profile edits and removal survive process restart with file-backed storage
+ok 19 - profile edits and removal survive process restart with file-backed storage
+  ---
+  duration_ms: 745.641667
+  type: 'test'
+  ...
+# Subtest: profile filter excludes ambiguous, incompatible and adapter-only options
+ok 20 - profile filter excludes ambiguous, incompatible and adapter-only options
+  ---
+  duration_ms: 0.100667
+  type: 'test'
+  ...
+# Subtest: AC limit of 7.2 kW caps an 11 kW station at 417 minutes for 45 kWh
+ok 21 - AC limit of 7.2 kW caps an 11 kW station at 417 minutes for 45 kWh
+  ---
+  duration_ms: 0.109959
+  type: 'test'
+  ...
+# Subtest: unknown power requires positive manual input without borrowing the AC limit
+ok 22 - unknown power requires positive manual input without borrowing the AC limit
+  ---
+  duration_ms: 0.054792
+  type: 'test'
+  ...
+# Subtest: legacy vehicle survives upgrade without rewriting or inventing details
+ok 23 - legacy vehicle survives upgrade without rewriting or inventing details
+  ---
+  duration_ms: 1.276292
+  type: 'test'
+  ...
+# Subtest: optional details never supply limits and invalid years cannot be saved
+ok 24 - optional details never supply limits and invalid years cannot be saved
+  ---
+  duration_ms: 0.228041
+  type: 'test'
+  ...
+# Subtest: driver edit, clearing and vehicle removal are independent of bookmarks
+ok 25 - driver edit, clearing and vehicle removal are independent of bookmarks
+  ---
+  duration_ms: 0.643
+  type: 'test'
+  ...
+# Subtest: invalid driver edits and storage errors leave previous records alone
+ok 26 - invalid driver edits and storage errors leave previous records alone
+  ---
+  duration_ms: 0.76325
+  type: 'test'
+  ...
+# Subtest: public stations can have access restrictions and hours with exceptions
+ok 27 - public stations can have access restrictions and hours with exceptions
+  ---
+  duration_ms: 0.568292
+  type: 'test'
+  ...
+# Subtest: unknown access and malformed dates do not become unrestricted or current
+ok 28 - unknown access and malformed dates do not become unrestricted or current
+  ---
+  duration_ms: 0.566875
+  type: 'test'
+  ...
+# Subtest: access detail fallback survives missing group labels and a false restriction flag
+ok 29 - access detail fallback survives missing group labels and a false restriction flag
+  ---
+  duration_ms: 0.39175
+  type: 'test'
+  ...
+# Subtest: map excludes invalid coordinates and keeps station text out of HTML
+ok 30 - map excludes invalid coordinates and keeps station text out of HTML
+  ---
+  duration_ms: 1.942792
+  type: 'test'
+  ...
+# Subtest: map accepts only in-range station indexes
+ok 31 - map accepts only in-range station indexes
+  ---
+  duration_ms: 0.308375
+  type: 'test'
+  ...
+# Subtest: great circle miles handle the date line and identical positions
+ok 32 - great circle miles handle the date line and identical positions
+  ---
+  duration_ms: 0.091375
+  type: 'test'
+  ...
+# Subtest: nearest sorts matching public stations without mutating bookmarks
+ok 33 - nearest sorts matching public stations without mutating bookmarks
+  ---
+  duration_ms: 0.130625
+  type: 'test'
+  ...
+# Subtest: denied location never triggers a position lookup
+ok 34 - denied location never triggers a position lookup
+  ---
+  duration_ms: 0.139209
+  type: 'test'
+  ...
+# Subtest: cancel while permission is pending prevents a position lookup
+ok 35 - cancel while permission is pending prevents a position lookup
+  ---
+  duration_ms: 0.051458
+  type: 'test'
+  ...
+# Subtest: timeout, invalid fix and successful retry
+ok 36 - timeout, invalid fix and successful retry
+  ---
+  duration_ms: 7.528083
+  type: 'test'
+  ...
+# Subtest: a late fix after cancel cannot restore distance sorting
+ok 37 - a late fix after cancel cannot restore distance sorting
+  ---
+  duration_ms: 0.356167
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1204.482375
+PASS offline pins, grouped and single selection, zoom/reset, simulated tile failure and return

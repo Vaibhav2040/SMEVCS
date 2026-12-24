@@ -1,0 +1,9 @@
+Test Case '-[FindChecks.FindTests testFailureAndRetry]' passed (12.932 seconds).
+Test Case '-[FindChecks.FindTests testLateResponseAfterTimeout]' passed (40.193 seconds).
+Test Case '-[FindChecks.FindTests testWelcomeChoices]' passed (18.831 seconds).
+** TEST SUCCEEDED **
+Test Case '-[FindChecks.ReleaseTests testMapAndSaved]' passed (31.375 seconds).
+Test Case '-[FindChecks.ReleaseTests testNearMe]' passed (30.202 seconds).
+** TEST SUCCEEDED **
+Test Case '-[FindChecks.DeniedTests testDeniedStillSearches]' passed (16.411 seconds).
+** TEST SUCCEEDED **

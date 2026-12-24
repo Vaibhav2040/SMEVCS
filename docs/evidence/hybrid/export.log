@@ -1,0 +1,27 @@
+
+> mobile@1.0.0 bundle
+> expo export --platform ios --platform android --max-workers 2
+
+Starting Metro Bundler
+| (node:23962) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:23963) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+iOS node_modules/expo/AppEntry.js ▓▓▓░░░░░░░░░░░░░ 23.0% (162/338)
+Android node_modules/expo/AppEntry.js ▓▓▓▓░░░░░░░░░░░░ 26.0% (246/482)
+iOS node_modules/expo/AppEntry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 85.1% (572/620)
+Android node_modules/expo/AppEntry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 91.7% (607/634)
+Android Bundled 9007ms node_modules/expo/AppEntry.js (732 modules)
+iOS node_modules/expo/AppEntry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (737/737)
+iOS Bundled 9743ms node_modules/expo/AppEntry.js (737 modules)
+
+› android bundles (1):
+_expo/static/js/android/AppEntry-a3eb569578e97c54dae9fe9d9bd401fc.hbc (2.1 MB)
+
+› ios bundles (1):
+_expo/static/js/ios/AppEntry-b66794dd6e3eb2e85d2961fcea930533.hbc (2.1 MB)
+
+› Files (1):
+metadata.json (250 B)
+
+Exported: dist

@@ -1,3 +1,4 @@
+import { miles as distance } from "./nearby";
 import type { Station } from "./driver";
 
 export type Point = { latitude: number; longitude: number };
@@ -7,13 +8,10 @@ export const point = (s: Station): Point => ({
   longitude: s.lon,
 });
 export function miles(a: Point, b: Point) {
-  const r = Math.PI / 180;
-  const h =
-    Math.sin(((b.latitude - a.latitude) * r) / 2) ** 2 +
-    Math.cos(a.latitude * r) *
-      Math.cos(b.latitude * r) *
-      Math.sin(((b.longitude - a.longitude) * r) / 2) ** 2;
-  return 7918 * Math.asin(Math.sqrt(Math.min(1, h)));
+  return distance(
+    { lat: a.latitude, lon: a.longitude },
+    { lat: b.latitude, lon: b.longitude },
+  );
 }
 
 export function fit(rows: Station[]): Bounds {

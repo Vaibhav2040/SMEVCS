@@ -1,0 +1,35 @@
+Passed tariff test and 500 seeded charging scenarios
+test_app_example (test_charge.Study.test_app_example) ... ok
+test_high_charge_only (test_charge.Study.test_high_charge_only) ... ok
+test_invalid_session (test_charge.Study.test_invalid_session) ... ok
+test_repeatable_separate_samples (test_charge.Study.test_repeatable_separate_samples) ... ok
+test_same_formula_control (test_charge.Study.test_same_formula_control) ... ok
+test_direction_and_cutoff (test_drift.Drift.test_direction_and_cutoff) ... ok
+test_only_outcome_changes (test_drift.Drift.test_only_outcome_changes) ... ok
+test_paired_report (test_drift.Drift.test_paired_report) ... ok
+test_boundaries_and_absolute_errors (test_report.ErrorReport.test_boundaries_and_absolute_errors) ... ok
+test_weighted_means_match_original (test_report.ErrorReport.test_weighted_means_match_original) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.035s
+
+OK
+Synthetic only | 800 train / 200 test | MAE min, RMSE min, R²
+Formula 5.964 8.326 0.862
+Regression 2.100 2.770 0.985
+Synthetic only | 800 train / 200 test | MAE min, RMSE min, R²
+Formula 5.964 8.326 0.862
+Regression 3.778 5.268 0.945
+Synthetic holdout only | errors in minutes
+Target    Count   Formula MAE   Model MAE   Worst model miss
+65-80%      86         2.144       1.275              3.745
+81-90%      56         5.657       2.544              9.489
+91-100%     58        11.924       2.895              9.233
+Synthetic only | 500 paired sessions | minutes
+Scenario  Predictor                 MAE   Worst late   >5 min late
+Normal    Formula                  6.01        35.45          199
+Normal    Half power above 80%     2.74        19.45           60
+Normal    Frozen regression        2.16        16.21           22
+Earlier   Formula                 13.55        59.39          397
+Earlier   Half power above 80%     9.64        40.86          344
+Earlier   Frozen regression        7.49        37.62          267

@@ -40,8 +40,8 @@ import {
 } from "./vehicle";
 
 import { Icon, Navigation, Networks, StationMap } from "./Explore";
-import { miles, point, Point } from "./geography";
-import * as Location from "expo-location";
+import { eligible, nearest, validPoint } from "./nearby";
+import { useNearby } from "./useNearby";
 import Welcome, { Start } from "./Welcome";
 
 const welcomeKey = "voltpilot.welcome.v1";
@@ -534,33 +534,8 @@ function Driver() {
   useEffect(restore, []);
   const [section, setSection] = useState("Vehicle");
   const [network, setNetwork] = useState("");
-  const [origin, setOrigin] = useState<Point | null>(null);
-  const [locating, setLocating] = useState(false);
-  async function nearby() {
-    if (origin) {
-      setOrigin(null);
-      return;
-    }
-    setLocating(true);
-    try {
-      const permission = await Location.requestForegroundPermissionsAsync();
-      if (!permission.granted) {
-        Alert.alert(
-          "Location is off",
-          "Search by city or ZIP instead. Home and Map still work.",
-        );
-        return;
-      }
-      const { coords } = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
-      });
-      setOrigin({ latitude: coords.latitude, longitude: coords.longitude });
-    } catch {
-      Alert.alert("Location unavailable", "Search by city or ZIP instead.");
-    } finally {
-      setLocating(false);
-    }
-  }
+  const { origin, waiting, clear, start: locate } = useNearby();
+  const [savedMap, setSavedMap] = useState(false);
   const [tab, page] = useState("Home");
   const [state, region] = useState("OH");
   const [directory] = useState(() => createDirectory());
@@ -600,9 +575,11 @@ function Driver() {
     const code = state.trim().toUpperCase();
     if (!/^[A-Z]{2}$/.test(code))
       return Alert.alert("Enter a two-letter US state code");
+    clear();
     await directory.load(code, show);
   }
   function start(mode: Start) {
+    clear();
     directory.cancel();
     setNetwork("");
     search("");
@@ -622,6 +599,8 @@ function Driver() {
   if (welcome) return <Welcome start={start} />;
   const browsing = tab === "Home" || tab === "Map";
   function openTab(next: string) {
+    if (next !== tab) clear();
+    setSavedMap(false);
     page(next);
     if (browsing && (next === "Home" || next === "Map")) return;
     setNetwork("");
@@ -630,13 +609,16 @@ function Driver() {
     filter(false);
   }
   const listings = tab === "Saved" ? saved : stations;
-  const rows = listings.filter(
+  const showingMap = tab === "Map" || (tab === "Saved" && savedMap);
+  const filtered = listings.filter(
     (s) =>
       (!network || network === s.access?.network) &&
       matches(s, query, plug === "profile" ? "" : plug, fast) &&
       (plug !== "profile" ||
         (vehicle && profileMatch(vehicle.inlet, s.plugs, fast))),
   );
+  const { rows, distance } = nearest(filtered, origin);
+  const mapRows = showingMap ? filtered.filter(validPoint) : [];
   function card(s: Station) {
     return (
       <View style={css.card}>
@@ -645,9 +627,9 @@ function Driver() {
           {s.fast ? "  /  DC FAST" : ""}
         </Text>
         <Text style={[css.title, { fontSize: 20 }]}>{s.name}</Text>
-        {origin && !s.sample && (
+        {distance.has(s) && (
           <Text style={{ color: ink, fontWeight: "700" }}>
-            {miles(origin, point(s)).toFixed(1)} mi · straight line
+            {distance.get(s)?.toFixed(1)} mi · straight line
           </Text>
         )}
         <Text style={css.note}>
@@ -815,6 +797,7 @@ function Driver() {
                   onChangeText={(value) => {
                     setNetwork("");
                     region(value);
+                    clear();
                     directory.cancel();
                     show({
                       stations: [],
@@ -839,6 +822,7 @@ function Driver() {
                   label="Samples"
                   disabled={busy}
                   run={() => {
+                    clear();
                     directory.cancel();
                     setNetwork("");
                     show(offline);
@@ -898,14 +882,16 @@ function Driver() {
               style={{ flexGrow: 0, flexShrink: 0 }}
               contentContainerStyle={css.row}
             >
-              <Button
-                label={
-                  locating ? "Locating…" : origin ? "Clear location" : "Near me"
-                }
-                disabled={locating}
-                on={!!origin}
-                run={nearby}
-              />
+              {tab === "Saved" && Platform.OS === "ios" && !savedMap && (
+                <Button label="Saved map" run={() => setSavedMap(true)} />
+              )}
+              {(waiting || origin || filtered.some(eligible)) && (
+                <Button
+                  label={waiting ? "Cancel" : origin ? "Clear location" : "Near me"}
+                  on={!!origin}
+                  run={waiting || origin ? clear : locate}
+                />
+              )}
               <Networks rows={listings} value={network} change={setNetwork} />
               {vehicle && vehicle.inlet !== "Unknown" && (
                 <Button
@@ -938,12 +924,12 @@ function Driver() {
               {rows.length} {rows.length === 1 ? "match" : "matches"} · No live
               availability
             </Text>
-            {tab === "Map" && Platform.OS !== "ios" && (
+            {showingMap && Platform.OS !== "ios" && (
               <Text style={css.note}>
                 Map unavailable here. Showing the same stations in a list.
               </Text>
             )}
-            {tab === "Map" && Platform.OS === "ios" ? (
+            {showingMap && Platform.OS === "ios" ? (
               <StationMap
                 key={JSON.stringify([
                   query,
@@ -951,25 +937,17 @@ function Driver() {
                   fast,
                   network,
                   phase,
-                  !!origin,
+                  tab,
+                  savedMap ? saved.map((s) => s.id) : null,
                   vehicle?.inlet,
                 ])}
-                rows={rows}
-                origin={origin}
-                list={() => page("Home")}
+                rows={mapRows}
+                list={() => savedMap ? setSavedMap(false) : openTab("Home")}
                 detail={card}
               />
             ) : (
               <FlatList
-                data={
-                  origin
-                    ? [...rows].sort(
-                        (a, b) =>
-                          (a.sample ? Infinity : miles(origin, point(a))) -
-                          (b.sample ? Infinity : miles(origin, point(b))),
-                      )
-                    : rows
-                }
+                data={rows}
                 keyboardShouldPersistTaps="handled"
                 keyExtractor={(s) => s.id}
                 ListEmptyComponent={

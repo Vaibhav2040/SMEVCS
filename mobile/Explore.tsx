@@ -11,7 +11,7 @@ import {
 import Svg, { Path } from "react-native-svg";
 import MapView, { Marker } from "react-native-maps";
 import type { Station } from "./driver";
-import { clusters, fit, point, Point } from "./geography";
+import { clusters, fit, point } from "./geography";
 
 const ink = "#103f39";
 const icons = {
@@ -167,21 +167,15 @@ export function Networks({
 
 export function StationMap({
   rows,
-  origin,
   list,
   detail,
 }: {
   rows: Station[];
-  origin: Point | null;
   list: () => void;
   detail: (s: Station) => React.ReactNode;
 }) {
   const ref = useRef<MapView>(null);
-  const [view, move] = useState(() =>
-    origin
-      ? { ...origin, latitudeDelta: 0.35, longitudeDelta: 0.35 }
-      : fit(rows),
-  );
+  const [view, move] = useState(() => fit(rows));
   const [selection, pick] = useState<Station[]>([]);
   const groups = clusters(rows, view);
   const available = Platform.OS === "ios" && rows.length > 0;
