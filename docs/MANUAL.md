@@ -131,3 +131,12 @@ Remove only the bookmark created for this test.
 2026-12-24 UTC, 70e7a12 plus the search change. iOS Simulator BLOCKED
 on Linux. No device, runtime, launch or changed-flow result. Android
 device check pending. Both bundle exports passed separately.
+
+## M21 Filtered station map
+
+On each personal device test Samples → Map with three orange pins. Tap
+Columbus, verify River Walk without Directions, save and return. Filter by
+NACS and confirm only Cincinnati appears. Open Saved → Map, remove the test
+bookmark and verify the list refreshes. Test zoom, reset, grouped pins,
+street failure and return to outlines. Use an authorized fixture for AFDC
+directions. Record revision, device, runtime, launch and screenshots.

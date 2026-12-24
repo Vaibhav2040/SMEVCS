@@ -1,3 +1,4 @@
+import { StationMap } from "./StationMap";
 import React, { useEffect, useState } from "react";
 import {
   Alert,
@@ -549,6 +550,7 @@ function Driver() {
     try {
       await AsyncStorage.setItem(key, JSON.stringify(next));
       save(next);
+      if (tab === "Saved") setMapping(false);
     } catch {
       Alert.alert("Could not update saved stations");
     } finally {
@@ -566,6 +568,33 @@ function Driver() {
       matches(s, query, plug === "profile" ? "" : plug, fast) &&
       (plug !== "profile" ||
         (vehicle && profileMatch(vehicle.inlet, s.plugs, fast))),
+  );
+  const [mapping, setMapping] = useState(false);
+  const stationCard = (s: Station) => (
+    <View style={css.card}>
+      <Text style={[css.tag, { color: "#a13b0e" }]}>
+        {s.sample ? "OFFLINE SAMPLE" : "AFDC"}
+        {s.fast ? "  /  DC FAST" : ""}
+      </Text>
+      <Text style={[css.title, { fontSize: 20 }]}>{s.name}</Text>
+      <Text style={css.note}>
+        {s.address || "Address not listed"}
+        {"\n"}
+        {s.plugs.join(" · ") || "Connectors unknown"}
+        {vehicle && !s.sample ? "\n" + plugNote(vehicle.inlet, s.plugs) : ""}
+      </Text>
+      <AccessDetails station={s} />
+      <View style={css.row}>
+        {!s.sample && (
+          <Button label="Directions ↗" on run={() => navigate(s)} />
+        )}
+        <Button
+          label={saved.some((x) => x.id === s.id) ? "Remove saved" : "Save"}
+          disabled={locked}
+          run={() => bookmark(s)}
+        />
+      </View>
+    </View>
   );
   return (
     <SafeAreaView
@@ -734,10 +763,24 @@ function Driver() {
               plug, speed and access with the operator.
             </Text>
           )}
-          <Text style={css.note}>
-            {rows.length} {rows.length === 1 ? "match" : "matches"} · No live
-            availability
-          </Text>
+          {mapping && (
+            <StationMap
+              rows={rows}
+              card={stationCard}
+              close={() => setMapping(false)}
+            />
+          )}
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <Text style={[css.note, { flex: 1 }]}>
+              {rows.length} {rows.length === 1 ? "match" : "matches"} · No live
+              availability
+            </Text>
+            <Button
+              label="Map"
+              disabled={!rows.length}
+              run={() => setMapping(true)}
+            />
+          </View>
           <FlatList
             data={rows}
             keyboardShouldPersistTaps="handled"
@@ -749,36 +792,7 @@ function Driver() {
                   : "No stations here. Try Find or clear filters."}
               </Text>
             }
-            renderItem={({ item: s }) => (
-              <View style={css.card}>
-                <Text style={[css.tag, { color: "#a13b0e" }]}>
-                  {s.sample ? "OFFLINE SAMPLE" : "AFDC"}
-                  {s.fast ? "  /  DC FAST" : ""}
-                </Text>
-                <Text style={[css.title, { fontSize: 20 }]}>{s.name}</Text>
-                <Text style={css.note}>
-                  {s.address || "Address not listed"}
-                  {"\n"}
-                  {s.plugs.join(" · ") || "Connectors unknown"}
-                  {vehicle && !s.sample
-                    ? "\n" + plugNote(vehicle.inlet, s.plugs)
-                    : ""}
-                </Text>
-                <AccessDetails station={s} />
-                <View style={css.row}>
-                  {!s.sample && (
-                    <Button label="Directions ↗" on run={() => navigate(s)} />
-                  )}
-                  <Button
-                    label={
-                      saved.some((x) => x.id === s.id) ? "Remove saved" : "Save"
-                    }
-                    disabled={locked}
-                    run={() => bookmark(s)}
-                  />
-                </View>
-              </View>
-            )}
+            renderItem={({ item }) => stationCard(item)}
           />
         </>
       )}

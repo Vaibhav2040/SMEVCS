@@ -147,3 +147,21 @@ missing adb or invalid arguments. Exit 1 means the screen could not be
 verified. Android accessibility labels and selection state still need real
 device validation. Run synthetic checks with
 `python3 -B -m unittest test_check_android`.
+
+### Station map
+
+Run npm ci and rebuild the personal native client after adding the Expo SDK 54
+WebView dependency. Map opens the filtered Find or Saved list. Pan, zoom,
+reset or select a pin. Counts group nearby stations. Choose a group to see
+its cards. Removing a saved station in Saved returns to the refreshed list.
+
+Outlines work offline. No GPS permission is requested. Load OSM streets
+requests the visible tiles from tile.openstreetmap.org, revealing IP address
+and approximate viewport. No background tile downloads. Review the provider
+policy and capacity before public rollout. Availability is unknown.
+
+map/assets.json bundles Leaflet 1.9.4 distribution CSS and JS (source map
+reference removed) and us-atlas 3.0.1 states-10m.json converted to GeoJSON
+with topojson-client 3, rounded to four decimals. Both license notices are
+in map/. From mobile, python3 map/check.py uses Playwright and Linux Chromium
+to exercise the embedded document with a mock native bridge and blocked tiles.

@@ -197,3 +197,17 @@ paired synthetic examples. The model remained frozen. In ml, python3 -B
 
 No field accuracy inferred. Keep predictions out of the app. Exercise
 offered, completion unknown. Next explore when to warn about uncertainty.
+
+## 2026-12-24 UTC · Find and Saved map
+
+From fd9551a plus mobile changes, a local Leaflet document shares filtered
+results with native station cards. [Sample preview](evidence/map-samples.png)
+shows the Chromium map only. Moved controls above pins after spotting overlap.
+python3 map/check.py passed offline loading, single/group selection, zoom/reset
+and simulated street tile failure and recovery. No live tiles tested.
+
+Mobile npm test passed 31/31, npm run typecheck passed, npm run bundle
+exported iOS 3.15 MB and Android 3.16 MB. npm run check:ios exited 2.
+Simulator BLOCKED on Linux, no Xcode, device, runtime, launch or M21 results.
+Android native checks pending. Scheduler tariff and 500 seeded cases passed.
+Next run [M21](MANUAL.md#m21-filtered-station-map) on dedicated devices.

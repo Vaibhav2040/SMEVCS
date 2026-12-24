@@ -503,3 +503,17 @@ test("access detail fallback survives missing group labels and a false restricti
     assert.equal(row.access?.restrictions, note);
   }
 });
+
+import { mapDocument, mappable, selection } from "./map/document";
+test("map excludes invalid coordinates and keeps station text out of HTML", () => {
+  assert.ok(!mappable({...samples[0], lat: 91}));
+  assert.ok(!mappable({...samples[0], lon: NaN}));
+  const doc = mapDocument([{...samples[0], name: "</script>private-name"}]);
+  assert.ok(!doc.includes("private-name"));
+  assert.ok(doc.includes("[39.96,-83,0,1,1]"));
+});
+test("map accepts only in-range station indexes", () => {
+  assert.deepEqual(selection("[1,1,0]",3), [1,0]);
+  for (const msg of ["[1,2]", "[-1]", "[0.2]", "null", "oops"])
+    assert.deepEqual(selection(msg,2), []);
+});
