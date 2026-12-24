@@ -84,3 +84,17 @@ that specific post-install error. From mobile/, bash test-ios-launch.sh
 passed seven simulated CLI cases, npm test passed 21/21 and npm run
 typecheck passed. npm run check:ios returned 2 on Linux. Check visible
 launch on Mac and repeat M1–M11. Keep the raw terminal log private.
+
+## 2026-12-24 UTC · City and state search
+
+Fast-forwarded the clean personal checkout from 80c03cf to 70e7a12.
+Find and Saved required punctuation copied from an address. In mobile/driver.ts
+the shared matcher now treats commas and whitespace as separators. The new
+mobile/driver.test.ts case failed before the fix and passed after it.
+Updated [the register](VERIFICATION.md) to distinguish previous iOS evidence
+from [M20](MANUAL.md#m20-city-and-state-search). Next run M20 on the dedicated
+Mac simulator and Android.
+
+[Sanitized results and artifact hashes](evidence/20261224-search.log).
+The first export could not create the Expo cache. Retrying with a temporary
+writable HOME succeeded. No live station request or native launch in this run.

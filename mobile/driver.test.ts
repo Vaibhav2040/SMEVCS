@@ -37,6 +37,11 @@ const [station] = parseStations({
     },
   ],
 });
+test("city and state search tolerates omitted commas and extra spaces", () => {
+  assert.ok(matches(samples[0], " Columbus   OH ", "", false));
+  assert.ok(matches(samples[0], "columbus, oh", "", false));
+  assert.ok(!matches(samples[0], "Columbus IN", "", false));
+});
 test("AFDC normalization and combined search", () => {
   assert.ok(matches(station, "EXAMPLE", "CCS", true));
   assert.ok(matches(station, "", "NACS", false));

@@ -21,7 +21,7 @@ locations and notifications.
 | W3 | Exercise web directory, simulator, preview and dashboards | Capture map attribution, filters, sample inputs, outputs and any rendering errors |
 | W4 | Search a synthetic local slot and inspect history in isolated development | Record differences between payment records and reservations. Never initiate real transactions. |
 
-## Vehicle profile follow-up · pending on both platforms
+## Vehicle profile follow-up · Android pending
 
 | ID | Action | Expected evidence |
 |---|---|---|
@@ -120,3 +120,14 @@ Use synthetic details. Preserve existing user records. Only remove records creat
 | M19 | Open a legacy bookmark. Save a different public station, restart and check Saved before reloading AFDC. Remove only the new test bookmark. | Older records stay usable with a missing-details notice. The new snapshot retains access details. Samples have no AFDC metadata. |
 
 [Live Ohio checks, initial search issues and retest screenshots](VOL-16/README.md) · M18 and M19 passed on VoltPilot-Test, iOS 26.5. Android pending.
+
+## M20 City and state search
+
+On each platform select Samples and clear filters. Search for `Columbus OH`,
+`Columbus, OH` and `Columbus   OH`. Expect River Walk each time. Save it,
+repeat in Saved, then try `Columbus IN` and confirm River Walk disappears.
+Remove only the bookmark created for this test.
+
+2026-12-24 UTC, 70e7a12 plus the search change. iOS Simulator BLOCKED
+on Linux. No device, runtime, launch or changed-flow result. Android
+device check pending. Both bundle exports passed separately.

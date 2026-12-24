@@ -145,6 +145,10 @@ export function parseStations(data: unknown): Station[] {
   });
 }
 
+function searchText(value: string) {
+  return value.toLowerCase().replace(/[,\s]+/g, " ").trim();
+}
+
 export function matches(
   s: Station,
   query: string,
@@ -152,9 +156,7 @@ export function matches(
   fast: boolean,
 ) {
   return (
-    (s.name + " " + s.address)
-      .toLowerCase()
-      .includes(query.trim().toLowerCase()) &&
+    searchText(s.name + " " + s.address).includes(searchText(query)) &&
     (!plug || s.plugs.includes(plug)) &&
     (!fast || s.fast)
   );
