@@ -12,7 +12,20 @@ with sync_playwright() as playwright:
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(url)
+    energy = page.locator("#energy")
+    assert energy.get_attribute("aria-label") == "Play charging animation"
+    for width, height in [(390, 844), (1280, 800), (320, 640), (768, 1024), (844, 390)]:
+        page.set_viewport_size(dict(width=width, height=height))
+        assert page.locator("figure img").evaluate("img => img.naturalWidth") == 1536
+        for control in page.locator("a,button").all():
+            control.click(trial=True)
+    energy.click()
+    assert page.locator("figure path").evaluate("p=>getComputedStyle(p).animationPlayState") == "running"
+    energy.click()
+    assert page.locator("figure path").evaluate("p=>getComputedStyle(p).animationPlayState") == "paused"
+    page.locator("aside a").click()
     page.wait_for_selector("footer")
+    print("PASS photographic welcome, playback and 3D entry")
     motion = page.locator("#motion")
     assert motion.get_attribute("aria-label") == "Play motion"
     for width, height in [(1280, 800), (390, 844), (320, 640), (768, 1024), (844, 390)]:

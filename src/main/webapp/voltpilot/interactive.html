@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VoltPilot — Charge smarter. Drive further.</title>
+    <link rel="stylesheet" href="electric/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="welcome.html" aria-label="Back to welcome"
+          ><strong>VoltPilot <i>/</i></strong></a
+        ><a href="index.html#stations"
+          >Find stations <span aria-hidden="true">→</span></a
+        >
+      </header>
+      <section>
+        <h1>Charge smarter.<br />Drive further.</h1>
+        <nav>
+          <a class="start" href="index.html#sim">Get Started</a
+          ><a href="index.html#stations"
+            >Explore Stations
+            <span class="diagonal" aria-hidden="true">→</span></a
+          >
+        </nav>
+      </section>
+      <div class="stage">
+        <img
+          src="electric/still.webp"
+          alt="Silver electric car connected to a glowing green charger"
+        /><canvas hidden aria-hidden="true"></canvas>
+      </div>
+      <footer hidden>
+        <div aria-label="Camera views" role="group">
+          <button aria-label="Rear view" aria-pressed="true"></button
+          ><button aria-label="Three-quarter view" aria-pressed="false"></button
+          ><button aria-label="Side view" aria-pressed="false"></button>
+        </div>
+        <button id="motion" aria-label="Pause motion">Ⅱ</button>
+      </footer>
+    </main>
+    <script type="module" src="electric/scene.js"></script>
+  </body>
+</html>

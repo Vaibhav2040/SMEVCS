@@ -131,3 +131,16 @@ the tariff example and 500 seeded scenarios. The bundled download opened
 both panels over local HTTP with third-party requests blocked. Direct file
 navigation was blocked by managed Chromium. Map data and tiles need network.
 Next check Safari and hardware performance. No native app changes or builds.
+
+## 2026-12-24 UTC · Photorealistic welcome artwork
+
+From f427b9a, welcome.html now uses a generated silver EV scene (electric/night.webp)
+and an SVG charging pulse with a reduced-motion default. View in 3D opens
+interactive.html, preserving the original stylized model and drag controls.
+The photorealistic view has a fixed camera. No native app changes.
+
+Chromium tests/welcome.py passed at 390×844, 1280×800, 320×640, 768×1024
+and 844×390, including image loading and control targeting. Playback,
+3D entry, camera, drag, reduced motion, link targets and fallback passed.
+Tariff and 500 seeded scenarios passed. ZIP integrity passed. Next compare
+the fixed view and interactive model in Safari before native work.
