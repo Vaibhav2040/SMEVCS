@@ -113,3 +113,21 @@ Android check exited 2, adb unavailable. npm run check:ios exited 2,
 iOS Simulator BLOCKED on Linux. Neither platform had a device, runtime,
 launch or native M20 result. No app change or new export. Next validate
 the accessibility labels and all eight cases on the personal emulator.
+
+## 2026-12-24 UTC · Electric Future web prototype
+
+From 87c5669, added voltpilot/welcome.html and electric/ alongside the existing
+lab so its deep links remain intact. The scene uses original geometry, the
+MIT-licensed three@0.160.1 module and a WebP still captured from the renderer.
+Get Started opens the simulator. Both station links open the directory.
+
+Serve src/main/webapp/voltpilot on loopback port 8081. With Python Playwright
+installed run CHROMIUM=/usr/bin/chromium python3 tests/welcome.py.
+Chromium software WebGL passed layout and clickable controls at 1280×800,
+390×844, 320×640, 768×1024 and 844×390. Reduced motion, camera changes,
+drag, playback, targets and forced WebGL fallback passed after switching
+from a timed-out canvas capture to full-page screenshots. Scheduler passed
+the tariff example and 500 seeded scenarios. The bundled download opened
+both panels over local HTTP with third-party requests blocked. Direct file
+navigation was blocked by managed Chromium. Map data and tiles need network.
+Next check Safari and hardware performance. No native app changes or builds.
