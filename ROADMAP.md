@@ -18,3 +18,12 @@ The March project recovery includes a MySQL schema without seeded admin credenti
 ## 3. Ohio pilot
 - Validate with willing property managers using anonymized data. Compare missed departures, worst shortfall, peak kW and cost per delivered kWh.
 - Compare the scheduler against immediate equal sharing. Measure forecast error before introducing predictive scheduling. Keep real hardware control out of the simulator.
+
+## Applied ML and engineering practice
+
+Start with [ML-01 and the hands-on skill sequence](ml/README.md).
+Evaluate charging time before exploring station ranking, demand and occupancy
+forecasting, route energy, costs, fault detection and battery health.
+Define a baseline, data requirements, failure modes and a measurable driver
+benefit for each. Station listings alone cannot establish availability.
+Keep synthetic experiments separate from driver-facing predictions.

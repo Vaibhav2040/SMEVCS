@@ -144,3 +144,20 @@ and 844×390, including image loading and control targeting. Playback,
 3D entry, camera, drag, reduced motion, link targets and fallback passed.
 Tariff and 500 seeded scenarios passed. ZIP integrity passed. Next compare
 the fixed view and interactive model in Safari before native work.
+
+## 2026-12-24 UTC · ML-01 from 226604f
+
+[Local experiment and practice guide](../ml/README.md). Python with
+scikit-learn 1.8.0, synthetic only, 800 training sessions (seed 42), 200
+held out (seed 43). Five unittest cases passed. Distinct inputs can round
+to identical minutes, so the overlap check uses original session inputs.
+Scheduler tariff and 500 seeded scenarios passed. No app builds or changes.
+
+| Predictor | MAE minutes | RMSE minutes | R² |
+|---|---:|---:|---:|
+| Calculator formula | 5.964 | 8.326 | 0.862 |
+| Regression without taper feature | 3.778 | 5.268 | 0.945 |
+| Regression with taper feature | 2.100 | 2.770 | 0.985 |
+
+The simulator includes taper by design. No field validation. Exercise offered,
+completion unconfirmed. Next group misses by charge target using SQL.
