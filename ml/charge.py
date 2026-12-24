@@ -19,7 +19,7 @@ def features(capacity, start, target, kw):
     return [total, high]
 
 
-def sessions(seed, count):
+def sessions(seed, count, threshold_shift=0):
     rng = Random(seed)
     for _ in range(count):
         capacity = rng.uniform(45, 100)
@@ -28,8 +28,8 @@ def sessions(seed, count):
         kw = rng.choice([50, 75, 100, 150])
         row = features(capacity, start, target, kw)
         # A hidden slowdown beyond a varying threshold plus random overhead.
-        threshold = rng.uniform(74, 86)
-        extra = capacity * max(0, target - threshold) / 100 * 60 / (kw * 0.9)
+        threshold = rng.uniform(74, 86) + threshold_shift
+        extra = capacity * max(0, target - max(start, threshold)) / 100 * 60 / (kw * 0.9)
         yield (capacity, start, target, kw), row[0] + extra * rng.uniform(0.5, 1.7) + rng.uniform(0, 4)
 
 

@@ -63,3 +63,18 @@ Compare with `python charge.py`. Expect agreement within 0.001 minute
 because printed values are rounded. Explain why the largest individual
 miss can occur in another band. Run `python -B -m unittest` to check the
 boundaries and the unrounded calculation.
+
+## ML-03 · When taper starts earlier
+
+Run `python drift.py` in ml. We freeze the model trained on the original
+800 sessions and replay 500 new synthetic inputs (seed 44) twice. Moving
+the slowdown threshold from 74–86% to 59–71% leaves the visible inputs
+unchanged. This is concept drift. The relationship between what we know
+and what happens has changed. The rule baseline adds one extra copy of the
+rounded minutes above 80% to approximate charging at half power.
+
+15-minute exercise: predict what happens when the shift in drift.py is
+−5 instead of −15. Try it in a scratch copy. Compare the number of
+regression misses over five minutes with both original runs. Self-check
+by setting the shift to zero. The paired rows must then agree exactly.
+Interview question: why could monitoring only the inputs miss this failure?

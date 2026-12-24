@@ -179,3 +179,21 @@ python3 -B report.py produced the table. python3 -B charge.py reproduced
 overall MAEs of 5.964 and 2.100. Scheduler tariff and 500 seeded cases
 passed. No mobile changes. Weighted mean exercise offered, completion
 unconfirmed. Next test a changed taper threshold on fresh synthetic data.
+
+## 2026-12-24 UTC · ML-03
+
+From 588aa9b, [drift.py](../ml/drift.py) changes only taper onset for 500
+paired synthetic examples. The model remained frozen. In ml, python3 -B
+-m unittest passed 10/10. python3 -B drift.py reported the following values.
+
+| Scenario | Method | MAE min | Worst late min | Over 5 min late |
+|---|---|---:|---:|---:|
+| Original | Formula | 6.01 | 35.45 | 199 |
+| Original | Half power above 80% | 2.74 | 19.45 | 60 |
+| Original | Regression | 2.16 | 16.21 | 22 |
+| Earlier | Formula | 13.55 | 59.39 | 397 |
+| Earlier | Half power above 80% | 9.64 | 40.86 | 344 |
+| Earlier | Regression | 7.49 | 37.62 | 267 |
+
+No field accuracy inferred. Keep predictions out of the app. Exercise
+offered, completion unknown. Next explore when to warn about uncertainty.
